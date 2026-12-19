@@ -52,7 +52,7 @@ interface HeroSlide {
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: "slide-1",
-    image: "hero-banner-1.jpg",
+    image: "hero-banner-2.jpg",
     layout: "center",
     tagAr: "عسل جاد • من منحلنا لبيتك",
     tagEn: "Gad Honey • From Our Apiary to Your Home",
@@ -66,7 +66,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: "slide-2",
-    image: "hero-banner-2.jpg",
+    image: "hero-banner-3.jpg",
     layout: "right",
     tagAr: "عسل خام 100% من المنحل",
     tagEn: "100% Raw Apiary Harvest",
@@ -80,7 +80,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: "slide-3",
-    image: "hero-banner-3.jpg",
+    image: "hero-banner-1.jpg",
     layout: "right",
     tagAr: "جودة مضمونة والدفع عند الاستلام",
     tagEn: "Guaranteed Quality & Cash on Delivery",
