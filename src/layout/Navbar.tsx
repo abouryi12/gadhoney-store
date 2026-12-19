@@ -62,25 +62,15 @@ export default function Navbar() {
   const mobileLinkClass =
     "block px-6 py-4 text-lg font-bold text-[#1F4D2B] border-b border-[#E8A317]/35";
 
-  const logo = (
-    <Link to="/" onClick={closeNav} className="flex items-center group shrink-0">
-      <img
-        className="h-12 sm:h-16 w-auto object-contain transition-transform duration-200 group-hover:scale-105 drop-shadow-sm"
-        src="gad-honey-logo.png"
-        alt="Gad Honey - عسل جاد"
-      />
-    </Link>
-  );
-
   return (
     <header className="sticky top-0 w-full z-50">
-      {/* Main Sticky Navigation Bar — centered logo on desktop like roquia.com */}
+      {/* Main Sticky Navigation Bar */}
       <div className="border-b border-[#E8A317]/40 bg-[#FBF1D9]/95 backdrop-blur-md shadow-sm">
         <div className="page-shell">
-          {/* Mobile Bar ONLY (< lg): Cart on Left, Logo Centered, Sidebar Menu on Right */}
+          {/* Mobile Bar ONLY (< lg): Cart on Left, Sidebar Menu on Right */}
           <div
             dir="ltr"
-            className="grid grid-cols-[1fr_auto_1fr] items-center py-2.5 gap-2 lg:hidden"
+            className="flex items-center justify-between py-2.5 gap-2 lg:hidden"
           >
             {/* Mobile Left: Cart + Language Switch */}
             <div className="justify-self-start flex items-center gap-1.5">
@@ -102,11 +92,8 @@ export default function Navbar() {
               <LanguageSelector setLanguage={setLanguage} hoverClass="" />
             </div>
 
-            {/* Mobile Center: Brand Logo */}
-            <div className="justify-self-center">{logo}</div>
-
             {/* Mobile Right: Sidebar Toggle Button */}
-            <div className="justify-self-end flex items-center">
+            <div className="flex items-center">
               <button
                 className="inline-flex items-center justify-center w-10 h-10 text-[#1F4D2B] bg-[#FFFDF7] border border-[#E8A317]/50 hover:bg-[#6B1B2A] hover:text-[#FBF1D9] rounded-xl transition-colors"
                 onClick={toggleSideNav}
@@ -127,10 +114,10 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Desktop Bar (lg+): Unchanged */}
+          {/* Desktop Bar (lg+) */}
           <div className="hidden lg:grid lg:grid-cols-12 items-center py-3 gap-4">
             {/* Desktop Left/Start Nav Links */}
-            <ul className="lg:col-span-5 flex items-center gap-5 xl:gap-6">
+            <ul className="lg:col-span-6 flex items-center gap-5 xl:gap-6">
               <li>
                 <Link className={desktopLinkClass} to="/" onClick={closeNav}>
                   {language === "ar" ? "الرئيسية" : "Home"}
@@ -166,11 +153,8 @@ export default function Navbar() {
               </li>
             </ul>
 
-            {/* Centered Brand Logo */}
-            <div className="lg:col-span-2 flex lg:justify-center">{logo}</div>
-
             {/* Desktop Right/End Search + Actions */}
-            <div className="lg:col-span-5 flex items-center justify-end gap-3">
+            <div className="lg:col-span-6 flex items-center justify-end gap-3">
               <form onSubmit={handleSearch} className="relative w-44 xl:w-52">
                 <input
                   type="search"
