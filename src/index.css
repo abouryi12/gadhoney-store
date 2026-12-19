@@ -134,6 +134,10 @@ h3,
   width: min(620px, 100%);
 }
 
+.gallery-frame {
+  max-width: 700px;
+}
+
 .image-carousel-img .carousel .slider-wrapper {
   border-radius: 1rem;
   overflow: hidden;
@@ -152,11 +156,11 @@ h3,
 }
 
 .image-carousel-img .carousel .slide img {
-  width: auto !important;
+  width: 100% !important;
   height: 100% !important;
   max-width: 100%;
-  max-height: none;
-  object-fit: contain;
+  max-height: 100%;
+  object-fit: contain !important;
   object-position: center;
   border-radius: 0;
 }

@@ -23,7 +23,7 @@ export default function Gallery() {
             : "A glimpse into daily life at the apiary and work among nature."}
         </p>
       </div>
-      <div className="page-shell max-w-3xl">
+      <div className="page-shell gallery-frame">
         <div className="bg-[#FFFDF7] border border-[#E8A317]/50 rounded-3xl p-3 sm:p-4 shadow-sm">
           <ImageCarousel />
         </div>
