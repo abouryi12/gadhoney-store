@@ -23,17 +23,10 @@ export default function Gallery() {
     "story-apiary/apiary-07.jpg",
   ];
   const existingGalleryPhotos = [
-    "gallery7.png",
     "gallery2.png",
     "gallery3.png",
-    "gallery4.png",
-    "gallery5.png",
-    "gallery6.png",
     "gallery1.png",
-    "gallery8.png",
     "gallery9.png",
-    "gallery10.png",
-    "HHkuva5.jpg",
   ];
 
   return (
