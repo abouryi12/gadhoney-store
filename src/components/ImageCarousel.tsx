@@ -33,7 +33,7 @@ export default function Gallery() {
     <>
       <div className="flex justify-center" dir="ltr">
         <Carousel
-          showThumbs={true}
+          showThumbs={false}
           infiniteLoop={true}
           autoPlay={true}
           className="image-carousel-img"
