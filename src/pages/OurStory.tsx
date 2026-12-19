@@ -41,8 +41,8 @@ export default function OurStory() {
               {isLoading && <Spinner />}
               <img
                 className="w-full aspect-[4/5] object-cover rounded-2xl"
-                src="hero-banner-2.jpg"
-                alt="Gad Honey"
+                src="story-apiary/apiary-07.jpg"
+                alt={language === "ar" ? "منحل عسل جاد" : "Gad Honey apiary"}
                 onLoad={() => imageLoaded()}
               />
               <div className="pt-4 px-2 pb-1">
@@ -84,6 +84,18 @@ export default function OurStory() {
                 : "Gad Honey — From Our Apiary to Your Home"}
             </p>
           </div>
+        </div>
+
+        <div className="mt-8 sm:mt-12 grid grid-cols-3 gap-3 sm:gap-4">
+          {["01", "03", "05"].map((number) => (
+            <img
+              key={number}
+              src={`story-apiary/apiary-${number}.jpeg`}
+              alt={language === "ar" ? "لقطة من منحل عسل جاد" : "A glimpse from Gad Honey apiary"}
+              className="w-full aspect-[4/5] object-cover rounded-xl sm:rounded-2xl border border-[#E8A317]/40 shadow-sm"
+              loading="lazy"
+            />
+          ))}
         </div>
       </section>
     </main>

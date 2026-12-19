@@ -13,6 +13,29 @@ export default function Gallery() {
     setIsLoading(false);
   };
 
+  const apiaryPhotos = [
+    "story-apiary/apiary-01.jpeg",
+    "story-apiary/apiary-02.jpeg",
+    "story-apiary/apiary-03.jpeg",
+    "story-apiary/apiary-04.jpeg",
+    "story-apiary/apiary-05.jpeg",
+    "story-apiary/apiary-06.jpeg",
+    "story-apiary/apiary-07.jpg",
+  ];
+  const existingGalleryPhotos = [
+    "gallery7.png",
+    "gallery2.png",
+    "gallery3.png",
+    "gallery4.png",
+    "gallery5.png",
+    "gallery6.png",
+    "gallery1.png",
+    "gallery8.png",
+    "gallery9.png",
+    "gallery10.png",
+    "HHkuva5.jpg",
+  ];
+
   return (
     <>
       <div className="flex justify-center" dir="ltr">
@@ -22,53 +45,16 @@ export default function Gallery() {
           autoPlay={true}
           className="image-carousel-img"
         >
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery7.png" alt="" />
-            {/* <p className="legend">
-                            {language === "ar" ? "النحل" : "Bees"}
-                        </p> */}
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery2.png" alt="" onLoad={imageLoaded} />
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery3.png" alt="" onLoad={imageLoaded} />
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery4.png" alt="" onLoad={imageLoaded} />
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery5.png" alt="" onLoad={imageLoaded} />
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery6.png" alt="" onLoad={imageLoaded} />
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery1.png" alt="" onLoad={imageLoaded} />
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery8.png" alt="" onLoad={imageLoaded} />
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery9.png" alt="" onLoad={imageLoaded} />
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="gallery10.png" alt="" onLoad={imageLoaded} />
-          </div>
-          <div>
-            {isLoading && <Spinner />}
-            <img src="HHkuva5.jpg" alt="" onLoad={imageLoaded} />
-          </div>
+          {[...apiaryPhotos, ...existingGalleryPhotos].map((image, index) => (
+            <div key={image}>
+              {isLoading && <Spinner />}
+              <img
+                src={image}
+                alt={`Gad Honey apiary ${index + 1}`}
+                onLoad={imageLoaded}
+              />
+            </div>
+          ))}
         </Carousel>
       </div>
     </>

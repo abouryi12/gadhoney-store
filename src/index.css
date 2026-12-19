@@ -131,11 +131,21 @@ h3,
 }
 
 .image-carousel-img {
-  width: min(920px, 100%);
+  width: min(680px, 100%);
 }
 
 .image-carousel-img .carousel .slide img {
-  border-radius: 0.25rem;
+  width: auto !important;
+  max-width: 100%;
+  max-height: 430px;
+  object-fit: contain;
+  border-radius: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .image-carousel-img .carousel .slide img {
+    max-height: 320px;
+  }
 }
 
 .image-carousel-img .carousel .control-dots .dot {
