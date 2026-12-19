@@ -34,9 +34,36 @@ export default function Gallery() {
       <div className="flex justify-center" dir="ltr">
         <Carousel
           showThumbs={false}
+          showArrows={true}
           infiniteLoop={true}
           autoPlay={true}
           className="image-carousel-img"
+          renderArrowPrev={(onClickHandler, hasPrev, label) =>
+            hasPrev && (
+              <button
+                type="button"
+                onClick={onClickHandler}
+                title={label}
+                aria-label="الصورة السابقة"
+                className="gallery-carousel-arrow gallery-carousel-prev"
+              >
+                ‹
+              </button>
+            )
+          }
+          renderArrowNext={(onClickHandler, hasNext, label) =>
+            hasNext && (
+              <button
+                type="button"
+                onClick={onClickHandler}
+                title={label}
+                aria-label="الصورة التالية"
+                className="gallery-carousel-arrow gallery-carousel-next"
+              >
+                ›
+              </button>
+            )
+          }
         >
           {[...apiaryPhotos, ...existingGalleryPhotos].map((image, index) => (
             <div key={image}>

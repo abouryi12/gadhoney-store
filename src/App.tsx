@@ -55,6 +55,14 @@ function App() {
     });
   }, [location.pathname, location.search]);
 
+  useEffect(() => {
+    // React Router keeps the current viewport by default. Always begin a new
+    // page at its useful starting point, including when a link is used in the footer.
+    if (!location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+  }, [location.pathname, location.search, location.hash]);
+
   const contextValue = useMemo(
     () => ({ language, setLanguage }),
     [language, setLanguage]
