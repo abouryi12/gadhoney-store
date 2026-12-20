@@ -8,8 +8,11 @@ export default function SalesAndDeliveryConditions() {
   };
 
   return (
-    <div className="py-14 sm:py-20 page-shell">
-      <div className="text-center mb-10">
+    <main className="policy-page py-12 sm:py-20 page-shell" dir={language === "ar" ? "rtl" : "ltr"}>
+      <div className="policy-hero text-center mb-8 sm:mb-10">
+        <span className="policy-eyebrow">
+          {language === "ar" ? "معلومات واضحة قبل الطلب" : "Clear information before ordering"}
+        </span>
         <h1 className="section-heading">
           {language === "ar"
             ? "الشروط العامة للبيع والتوصيل"
@@ -17,8 +20,8 @@ export default function SalesAndDeliveryConditions() {
         </h1>
       </div>
 
-      <div className="bg-[#FFFDF7] border border-[#E8A317]/45 rounded-3xl shadow-sm p-8 sm:p-10 text-[#1F4D2B]">
-        <div className="space-y-6 leading-relaxed">
+      <div className="policy-content bg-[#FFFDF7] border border-[#E8A317]/45 rounded-3xl shadow-sm p-5 sm:p-10 text-[#1F4D2B]">
+        <div className="space-y-5 sm:space-y-6 leading-relaxed">
           <h2 className="font-display text-2xl text-forest-900">
             {language === "ar" ? "§ 1 السريان" : "§ 1 Validity"}
           </h2>
@@ -118,6 +121,6 @@ export default function SalesAndDeliveryConditions() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

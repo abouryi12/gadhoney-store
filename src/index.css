@@ -215,6 +215,93 @@ h3,
   margin-top: 1rem;
 }
 
+/* Store policies: readable legal information with clear sections. */
+.policy-page {
+  max-width: 980px;
+}
+
+.policy-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.85rem;
+  border: 1px solid rgba(232, 163, 23, 0.55);
+  border-radius: 999px;
+  color: #6b1b2a;
+  background: #fffdf7;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.85rem;
+}
+
+.policy-content {
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.policy-content h2 {
+  position: relative;
+  padding-inline-start: 1rem;
+  margin-top: 2rem !important;
+  margin-bottom: 0.55rem;
+  color: #1f4d2b;
+  font-size: 1.25rem !important;
+  line-height: 1.45;
+  font-weight: 800;
+}
+
+.policy-content h2::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.2em;
+  width: 0.28rem;
+  height: 1.15em;
+  border-radius: 999px;
+  background: #e8a317;
+}
+
+.policy-content h2:first-child,
+.policy-content > div:first-child h2 {
+  margin-top: 0 !important;
+}
+
+.policy-content p {
+  color: #254d32;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.policy-content > div {
+  padding: 1.1rem 1.15rem;
+  border: 1px solid rgba(232, 163, 23, 0.24);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(251, 241, 217, 0.56), rgba(255, 253, 247, 0.9));
+}
+
+.policy-content > div + div {
+  margin-top: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .policy-page {
+    padding-inline: 1rem;
+  }
+
+  .policy-content {
+    font-size: 0.94rem;
+    line-height: 1.8;
+  }
+
+  .policy-content h2 {
+    font-size: 1.1rem !important;
+  }
+
+  .policy-content p {
+    font-size: 0.94rem;
+  }
+}
+
 .slide-enter {
   transform: translateX(100%);
   opacity: 0;
