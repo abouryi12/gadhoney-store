@@ -57,7 +57,7 @@ export default function Navbar() {
   };
 
   const desktopLinkClass =
-    "text-[15px] xl:text-base font-bold text-[#1F4D2B] bg-transparent transition-colors duration-200 hover:text-[#6B1B2A] whitespace-nowrap";
+    "text-[16px] xl:text-[17px] font-bold text-[#13301A] leading-none bg-transparent transition-colors duration-200 hover:text-[#6B1B2A] whitespace-nowrap";
 
   const mobileLinkClass =
     "block px-6 py-4 text-lg font-bold text-[#1F4D2B] border-b border-[#E8A317]/35";

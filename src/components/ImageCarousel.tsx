@@ -1,16 +1,11 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Carousel } from "react-responsive-carousel";
-import { LanguageContext } from "./LanguageContext";
 import Spinner from "../components/Spinner";
 
 export default function Gallery() {
-  // const { language } = useContext(LanguageContext) as {
-  //     language: string;
-  //     setLanguage: (language: string) => void;
-  // };
-  const [isLoading, setIsLoading] = useState(true);
-  const imageLoaded = () => {
-    setIsLoading(false);
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
+  const markImageLoaded = (image: string) => {
+    setLoadedImages((prev) => (prev[image] ? prev : { ...prev, [image]: true }));
   };
 
   const apiaryPhotos = [
@@ -67,11 +62,12 @@ export default function Gallery() {
         >
           {[...apiaryPhotos, ...existingGalleryPhotos].map((image, index) => (
             <div key={image}>
-              {isLoading && <Spinner />}
+              {!loadedImages[image] && <Spinner />}
               <img
                 src={image}
                 alt={`Gad Honey apiary ${index + 1}`}
-                onLoad={imageLoaded}
+                onLoad={() => markImageLoaded(image)}
+                onError={() => markImageLoaded(image)}
               />
             </div>
           ))}

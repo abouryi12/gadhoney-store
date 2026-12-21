@@ -3,6 +3,7 @@ import { LanguageContext } from "../components/LanguageContext";
 import { CartContext } from "../components/CartContext";
 import { Link } from "react-router-dom";
 import Spinner from "../components/Spinner";
+import ProgressiveImage from "../components/ProgressiveImage";
 import {
   fetchStoreProducts,
   resolveProductImageUrl,
@@ -162,12 +163,12 @@ export default function Products() {
           {items.map((item) => (
             <article key={item.id} className="product-surface flex flex-col h-full">
               <div
-                className="relative aspect-square overflow-hidden bg-[#FBF8EF] cursor-pointer"
+                className="relative aspect-square w-full shrink-0 overflow-hidden bg-[#FBF8EF] cursor-pointer"
                 onClick={() => openDetails(item)}
               >
                 {item.image ? (
-                  <img
-                    className="w-full h-full object-contain transition-transform duration-500 hover:scale-105"
+                  <ProgressiveImage
+                    className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
                     src={item.image}
                     alt={item.alt}
                   />
@@ -186,7 +187,7 @@ export default function Products() {
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-2">
                   <h2
                     title={isAr ? item.nameAr : item.nameEn}
-                    className="font-display text-[15px] sm:text-lg font-bold text-[#1F4D2B] leading-snug line-clamp-1 min-h-[1.4rem] sm:min-h-[1.75rem]"
+                    className="font-display text-[14px] sm:text-base font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem] sm:min-h-[2.75rem]"
                   >
                     {isAr ? item.nameAr : item.nameEn}
                   </h2>

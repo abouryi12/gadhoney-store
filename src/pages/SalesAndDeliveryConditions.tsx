@@ -23,7 +23,7 @@ export default function SalesAndDeliveryConditions() {
       <div className="policy-content bg-[#FFFDF7] border border-[#E8A317]/45 rounded-3xl shadow-sm p-5 sm:p-10 text-[#1F4D2B]">
         <div className="space-y-5 sm:space-y-6 leading-relaxed">
           <h2 className="font-display text-2xl text-forest-900">
-            {language === "ar" ? "§ 1 السريان" : "§ 1 Validity"}
+            {language === "ar" ? "1. السريان" : "1. Validity"}
           </h2>
           <p className="mb-2">
             {language === "ar"
@@ -32,7 +32,7 @@ export default function SalesAndDeliveryConditions() {
           </p>
 
           <h2 className="font-display text-2xl text-forest-900 mt-8">
-            {language === "ar" ? "§ 2 مقدم الخدمة" : "§ 2 Service Provider"}
+            {language === "ar" ? "2. مقدم الخدمة" : "2. Service Provider"}
           </h2>
           <p className="mb-2 whitespace-pre-line">
             {language === "ar"
@@ -41,7 +41,7 @@ export default function SalesAndDeliveryConditions() {
           </p>
 
           <h2 className="font-display text-2xl text-forest-900 mt-8">
-            {language === "ar" ? "§ 3 إتمام الطلب والتأكيد" : "§ 3 Orders & Confirmation"}
+            {language === "ar" ? "3. إتمام الطلب والتأكيد" : "3. Orders & Confirmation"}
           </h2>
           <p className="mb-2">
             {language === "ar"
@@ -55,7 +55,7 @@ export default function SalesAndDeliveryConditions() {
           </p>
 
           <h2 className="font-display text-2xl text-forest-900 mt-8">
-            {language === "ar" ? "§ 4 الأسعار والدفع" : "§ 4 Pricing & Payment"}
+            {language === "ar" ? "4. الأسعار والدفع" : "4. Pricing & Payment"}
           </h2>
           <p className="mb-2">
             {language === "ar"
@@ -65,8 +65,8 @@ export default function SalesAndDeliveryConditions() {
 
           <h2 className="font-display text-2xl text-forest-900 mt-8">
             {language === "ar"
-              ? "§ 5 التوصيل والمسؤولية وحالات الخطأ"
-              : "§ 5 Delivery, Liability, and Error Situations"}
+              ? "5. التوصيل والمسؤولية وحالات الخطأ"
+              : "5. Delivery, Liability, and Error Situations"}
           </h2>
           <p className="mb-2">
             {language === "ar"
@@ -85,7 +85,7 @@ export default function SalesAndDeliveryConditions() {
           </p>
 
           <h2 className="font-display text-2xl text-forest-900 mt-8">
-            {language === "ar" ? "§ 6 المعاينة والاسترجاع" : "§ 6 Inspection & Returns"}
+            {language === "ar" ? "6. المعاينة والاسترجاع" : "6. Inspection & Returns"}
           </h2>
           <p className="mb-2">
             {language === "ar"
@@ -94,7 +94,7 @@ export default function SalesAndDeliveryConditions() {
           </p>
 
           <h2 className="font-display text-2xl text-forest-900 mt-8">
-            {language === "ar" ? "§ 7 الشكاوى" : "§ 7 Complaints"}
+            {language === "ar" ? "7. الشكاوى" : "7. Complaints"}
           </h2>
           <p className="mb-2">
             {language === "ar"
@@ -103,7 +103,7 @@ export default function SalesAndDeliveryConditions() {
           </p>
 
           <h2 className="font-display text-2xl text-forest-900 mt-8">
-            {language === "ar" ? "§ 8 القوة القاهرة" : "§ 8 Force Majeure"}
+            {language === "ar" ? "8. القوة القاهرة" : "8. Force Majeure"}
           </h2>
           <p className="mb-2">
             {language === "ar"
@@ -112,7 +112,7 @@ export default function SalesAndDeliveryConditions() {
           </p>
 
           <h2 className="font-display text-2xl text-forest-900 mt-8">
-            {language === "ar" ? "§ 9 تسوية النزاعات" : "§ 9 Dispute Resolution"}
+            {language === "ar" ? "9. تسوية النزاعات" : "9. Dispute Resolution"}
           </h2>
           <p className="mb-2">
             {language === "ar"

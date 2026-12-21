@@ -130,6 +130,35 @@ h3,
   text-shadow: 0 2px 6px rgba(232, 163, 23, 0.28);
 }
 
+.image-loading-skeleton {
+  display: block;
+  background: linear-gradient(105deg, #f5e9cb 20%, #fffdf7 38%, #f5e9cb 56%);
+  background-size: 220% 100%;
+  animation: image-loading-shimmer 1.25s ease-in-out infinite;
+}
+
+.image-loading-media {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+
+.image-loading-media.is-loaded {
+  opacity: 1;
+}
+
+.image-loading-media.is-hidden {
+  display: none;
+}
+
+@keyframes image-loading-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -120% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-loading-skeleton { animation: none; }
+}
+
 .image-carousel-img {
   width: min(620px, 100%);
 }

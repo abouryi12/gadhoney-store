@@ -94,17 +94,13 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-/** Keeps product-card labels compact without changing the product's stored name. */
-function compactProductTitle(title: string, maxWords = 4) {
+/** Cleans product-card labels without adding ellipsis dots. */
+function compactProductTitle(title: string) {
   const simplified = title
     .replace(/\s*\([^)]*\)/g, "")
     .split(/[—–]/)[0]
     .trim();
-  const words = (simplified || title).split(/\s+/).filter(Boolean);
-
-  return words.length > maxWords
-    ? `${words.slice(0, maxWords).join(" ")}…`
-    : words.join(" ");
+  return (simplified || title).replace(/\s+/g, " ").trim();
 }
 
 export default function Home() {
@@ -685,14 +681,14 @@ export default function Home() {
                 className="product-surface flex flex-col group animate-product-reveal"
               >
                 <div
-                  className="relative aspect-square overflow-hidden bg-[#FBF8EF] cursor-pointer"
+                  className="relative aspect-square w-full shrink-0 overflow-hidden bg-[#FBF8EF] cursor-pointer"
                   onClick={() => openQuickView(product, "home_search")}
                 >
                   {product.image ? (
                     <img
                       src={product.image}
                       alt={isAr ? product.titleAr : product.titleEn}
-                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[#B87A14]">
@@ -713,11 +709,11 @@ export default function Home() {
                 <div className="p-2.5 sm:p-4 flex flex-col flex-grow">
                   <h3
                     title={isAr ? product.titleAr : product.titleEn}
-                    className="font-display text-[15px] sm:text-xl font-bold text-[#1F4D2B] leading-snug line-clamp-1 min-h-[1.4rem] sm:min-h-[1.75rem]"
+                    className="font-display text-[14px] sm:text-[17px] font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem] sm:min-h-[3rem]"
                   >
                     {compactProductTitle(isAr ? product.titleAr : product.titleEn)}
                   </h3>
-                  <p className="text-xs sm:text-sm font-medium text-[#6B1B2A] mt-1 mb-2 line-clamp-1">
+                  <p className="text-xs sm:text-sm font-medium text-[#6B1B2A] mt-1 mb-2">
                     {isAr ? product.subtitleAr : product.subtitleEn}
                   </p>
 
@@ -828,7 +824,7 @@ export default function Home() {
                                     }`}
                                 >
                                   <div
-                                    className="relative aspect-square overflow-hidden bg-[#FBF8EF] cursor-pointer"
+                                    className="relative aspect-square w-full shrink-0 overflow-hidden bg-[#FBF8EF] cursor-pointer"
                                     onClick={() => openQuickView(product, "home_featured")}
                                   >
                                     {product.image ? (
@@ -836,7 +832,7 @@ export default function Home() {
                                         src={product.image}
                                         alt={isAr ? product.titleAr : product.titleEn}
                                         loading="lazy"
-                                        className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-105"
+                                        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                                       />
                                     ) : (
                                       <div className="w-full h-full flex items-center justify-center text-[#B87A14]">
@@ -874,11 +870,11 @@ export default function Home() {
                                   <div className="p-4 flex flex-col flex-grow">
                                     <h3
                                       title={isAr ? product.titleAr : product.titleEn}
-                                      className="font-display text-xl font-bold text-[#1F4D2B] leading-snug line-clamp-1 min-h-[1.75rem]"
+                                      className="font-display text-[17px] font-bold text-[#1F4D2B] leading-snug min-h-[3rem]"
                                     >
                                       {compactProductTitle(isAr ? product.titleAr : product.titleEn)}
                                     </h3>
-                                    <p className="text-sm font-medium text-[#6B1B2A] mt-1 mb-2.5 line-clamp-1">
+                                    <p className="text-sm font-medium text-[#6B1B2A] mt-1 mb-2.5">
                                       {isAr ? product.subtitleAr : product.subtitleEn}
                                     </p>
 
@@ -950,7 +946,7 @@ export default function Home() {
                               }`}
                           >
                             <div
-                              className="relative aspect-square overflow-hidden bg-[#FBF8EF] cursor-pointer"
+                              className="relative aspect-square w-full shrink-0 overflow-hidden bg-[#FBF8EF] cursor-pointer"
                               onClick={() => openQuickView(product, "home_featured")}
                             >
                               {product.image ? (
@@ -958,7 +954,7 @@ export default function Home() {
                                   src={product.image}
                                   alt={isAr ? product.titleAr : product.titleEn}
                                   loading="lazy"
-                                  className="w-full h-full object-contain"
+                                  className="w-full h-full object-cover object-center"
                                 />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center text-[#B87A14]">
@@ -979,11 +975,11 @@ export default function Home() {
                             <div className="p-2.5 flex flex-col flex-grow">
                               <h3
                                 title={isAr ? product.titleAr : product.titleEn}
-                                className="font-display text-[15px] font-bold text-[#1F4D2B] leading-snug line-clamp-1 min-h-[1.4rem]"
+                                className="font-display text-[14px] font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem]"
                               >
                                 {compactProductTitle(isAr ? product.titleAr : product.titleEn)}
                               </h3>
-                              <p className="text-xs font-medium text-[#6B1B2A] mt-1 mb-2 line-clamp-1">
+                              <p className="text-xs font-medium text-[#6B1B2A] mt-1 mb-2">
                                 {isAr ? product.subtitleAr : product.subtitleEn}
                               </p>
 
@@ -1195,7 +1191,7 @@ export default function Home() {
                               }`}
                           >
                             <div
-                              className="relative aspect-square bg-[#FBF8EF] cursor-pointer"
+                              className="relative aspect-square w-full shrink-0 overflow-hidden bg-[#FBF8EF] cursor-pointer"
                               onClick={() => openQuickView(product, "home_benefit_mobile")}
                             >
                               {product.image ? (
@@ -1203,7 +1199,7 @@ export default function Home() {
                                   src={product.image}
                                   alt={isAr ? product.titleAr : product.titleEn}
                                   loading="lazy"
-                                  className="w-full h-full object-contain"
+                                  className="w-full h-full object-cover object-center"
                                 />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center text-[#B87A14]">
@@ -1231,11 +1227,11 @@ export default function Home() {
                             <div className="p-4 text-center">
                               <h3
                                 title={isAr ? product.titleAr : product.titleEn}
-                                className="font-display text-lg font-bold text-[#1F4D2B] line-clamp-1"
+                                className="font-display text-lg font-bold text-[#1F4D2B] leading-snug"
                               >
                                 {compactProductTitle(isAr ? product.titleAr : product.titleEn)}
                               </h3>
-                              <p className="text-xs font-semibold text-[#6B1B2A] mt-0.5 line-clamp-1">
+                              <p className="text-xs font-semibold text-[#6B1B2A] mt-0.5">
                                 {isAr ? product.subtitleAr : product.subtitleEn}
                               </p>
                               <div className="mt-3 flex items-center justify-between gap-2 pt-3 border-t border-[#E8A317]/30">
@@ -1322,10 +1318,10 @@ export default function Home() {
                             {isAr ? product.badgeAr : product.badgeEn}
                           </span>
                         )}
-                        <h3 className="font-display text-lg font-bold text-[#1F4D2B] truncate">
+                        <h3 className="font-display text-lg font-bold text-[#1F4D2B] leading-snug">
                           {isAr ? product.titleAr : product.titleEn}
                         </h3>
-                        <p className="text-sm font-semibold text-[#6B1B2A] mt-0.5 truncate">
+                        <p className="text-sm font-semibold text-[#6B1B2A] mt-0.5">
                           {isAr ? product.subtitleAr : product.subtitleEn}
                         </p>
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -1424,7 +1420,16 @@ export default function Home() {
               >
                 <div className="flex items-start gap-3 sm:gap-4">
                   <div className="review-avatar shrink-0" aria-hidden="true">
-                    <img src={resolveProductImageUrl(review.profileImage) || "/gad-honey-logo.png"} alt="" />
+                    <img
+                      src={resolveProductImageUrl(review.profileImage) || "/gad-honey-logo.png"}
+                      alt=""
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (img.dataset.fallbackApplied === "1") return;
+                        img.dataset.fallbackApplied = "1";
+                        img.src = "/gad-honey-logo.png";
+                      }}
+                    />
                   </div>
                   <div className="min-w-0 flex-grow">
                     <div className="flex items-start justify-between gap-2">
