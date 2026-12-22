@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type ImageLoading = "eager" | "lazy";
+type ImageFetchPriority = "high" | "low" | "auto";
 
 interface ProgressiveImageProps {
   src: string;
   alt: string;
   className?: string;
   loading?: ImageLoading;
+  fetchPriority?: ImageFetchPriority;
   onClick?: () => void;
 }
 
@@ -16,14 +18,19 @@ export default function ProgressiveImage({
   alt,
   className = "",
   loading = "lazy",
+  fetchPriority = "auto",
   onClick,
 }: ProgressiveImageProps) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    setIsLoaded(false);
-    setHasError(false);
+    const image = imageRef.current;
+    // A browser-cached image can already be complete before React receives
+    // the load event; do not leave it hidden behind the skeleton.
+    setIsLoaded(Boolean(image?.complete && image.naturalWidth > 0));
+    setHasError(Boolean(image?.complete && image.naturalWidth === 0));
   }, [src]);
 
   return (
@@ -32,9 +39,11 @@ export default function ProgressiveImage({
         <span className="image-loading-skeleton absolute inset-0" aria-hidden="true" />
       )}
       <img
+        ref={imageRef}
         src={src}
         alt={alt}
         loading={loading}
+        {...({ fetchPriority } as Record<string, string>)}
         decoding="async"
         onClick={onClick}
         onLoad={() => setIsLoaded(true)}

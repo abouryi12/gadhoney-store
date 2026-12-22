@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { LanguageContext } from "../components/LanguageContext";
 import { CartContext } from "../components/CartContext";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   fetchPublicReviews,
   fetchStoreProducts,
@@ -10,6 +10,7 @@ import {
 } from "../api/storeApi";
 import { trackEvent } from "../lib/analytics";
 import FeedbackWidget from "../components/FeedbackWidget";
+import ProgressiveImage from "../components/ProgressiveImage";
 
 type BenefitTab = "all" | "daily" | "immunity" | "gifts" | "raw";
 
@@ -53,13 +54,13 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     id: "slide-1",
     image: "hero-banner-2.jpg",
-    layout: "center",
+    layout: "right",
     tagAr: "عسل جاد • من منحلنا لبيتك",
     tagEn: "Gad Honey • From Our Apiary to Your Home",
     titleAr: "عسل جاد الطبيعي",
     titleEn: "Pure Gad Honey",
-    subtitleAr: "طبيعي • خام • غير مسخن — نكهة نقية من قلب الطبيعة",
-    subtitleEn: "Natural • Raw • Unheated — Pure taste from the heart of nature",
+    subtitleAr: "عسل خام من منحلنا لبيتك، على طبيعته ومن غير إضافات",
+    subtitleEn: "Raw honey from our apiary to your home, with nothing added",
     ctaAr: "تسوّق الآن",
     ctaEn: "Shop Now",
     href: "#featured-products",
@@ -76,7 +77,7 @@ const HERO_SLIDES: HeroSlide[] = [
     subtitleEn: "Never heated or pasteurized — full natural enzymes preserved",
     ctaAr: "تصفح المنتجات",
     ctaEn: "Browse Products",
-    href: "/tuotteemme",
+    href: "/products",
   },
   {
     id: "slide-3",
@@ -109,6 +110,7 @@ export default function Home() {
     setLanguage: (language: string) => void;
   };
   const { dispatch } = useContext(CartContext);
+  const navigate = useNavigate();
   const isAr = language === "ar";
 
   const [catalog, setCatalog] = useState<StoreProduct[]>([]);
@@ -133,10 +135,6 @@ export default function Home() {
   const [benefitPaused, setBenefitPaused] = useState(false);
   const [benefitTouchStartX, setBenefitTouchStartX] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<BenefitTab>("all");
-  const [quickViewProduct, setQuickViewProduct] = useState<StoreProduct | null>(
-    null
-  );
-  const [quickViewImage, setQuickViewImage] = useState<string>("");
   const [addedToast, setAddedToast] = useState<string | null>(null);
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
 
@@ -202,15 +200,14 @@ export default function Home() {
   }, []);
 
   const openQuickView = (product: StoreProduct, source: string) => {
-    setQuickViewProduct(product);
-    setQuickViewImage(product.image || product.images?.[0] || "");
     trackEvent({
       eventName: "product_view",
-      path: "/",
+      path: `/products/${product.id}`,
       productId: product.id,
       productCategory: product.categories?.[0],
       metadata: { source },
     });
+    navigate(`/products/${product.id}`);
   };
 
   const handleSelectTab = (tabId: BenefitTab) => {
@@ -350,7 +347,7 @@ export default function Home() {
 
   // Alternating auto-scroll: Row 1 scrolls first, then Row 2 in the next turn
   useEffect(() => {
-    if (query || productCarouselPaused || quickViewProduct) {
+    if (query || productCarouselPaused) {
       return;
     }
     if (isDesktopGrid) {
@@ -377,7 +374,6 @@ export default function Home() {
   }, [
     query,
     productCarouselPaused,
-    quickViewProduct,
     isDesktopGrid,
     rowScrollTurn,
     row1Pages.length,
@@ -444,7 +440,6 @@ export default function Home() {
     if (
       isDesktopGrid ||
       benefitPaused ||
-      quickViewProduct ||
       filteredProducts.length <= 1
     ) {
       return;
@@ -453,7 +448,7 @@ export default function Home() {
       setBenefitMobileIdx((prev) => (prev + 1) % filteredProducts.length);
     }, 3000);
     return () => clearInterval(timer);
-  }, [isDesktopGrid, benefitPaused, quickViewProduct, filteredProducts.length, benefitMobileIdx]);
+  }, [isDesktopGrid, benefitPaused, filteredProducts.length, benefitMobileIdx]);
 
   const handleBenefitTouchStart = (e: React.TouchEvent) => {
     setBenefitPaused(true);
@@ -484,7 +479,7 @@ export default function Home() {
       eventName: "search_performed",
       path: "/",
       metadata: {
-        query: query.slice(0, 80),
+        queryLength: query.length,
         resultsCount: featuredProducts.length,
       },
     });
@@ -520,7 +515,7 @@ export default function Home() {
                   <img
                     src={slide.image}
                     alt={isAr ? slide.titleAr : slide.titleEn}
-                    className="w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover"
                   />
                   {/* Editorial gradient overlay keeping jars on the left crisp */}
                   <div
@@ -532,7 +527,7 @@ export default function Home() {
 
                   {/* Slide Content positioned in open area */}
                   <div
-                    className={`relative h-full flex items-center px-6 sm:px-14 lg:px-16 ${slide.layout === "center"
+                    className={`relative z-10 h-full flex items-center px-6 sm:px-14 lg:px-16 ${slide.layout === "center"
                       ? "justify-center text-center"
                       : "justify-end"
                       }`}
@@ -546,16 +541,11 @@ export default function Home() {
                           : "text-left"
                         }`}
                     >
-                      <span className="inline-flex items-center gap-2 rounded-full bg-[#6B1B2A]/90 border border-[#E8A317]/70 px-3.5 py-1 text-[11px] sm:text-xs font-bold text-[#FBF1D9] mb-3">
-                        <span className="w-2 h-2 rounded-full bg-[#E8A317]"></span>
-                        <span>{isAr ? slide.tagAr : slide.tagEn}</span>
-                      </span>
-
                       <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-[#FBF1D9] leading-tight drop-shadow-sm">
                         {isAr ? slide.titleAr : slide.titleEn}
                       </h1>
 
-                      <p className="mt-2 sm:mt-3 text-xs sm:text-base text-[#FBF1D9]/95 leading-relaxed">
+                      <p className="mt-2 sm:mt-3 text-xs sm:text-base font-semibold text-[#FBF1D9] leading-relaxed drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
                         {isAr ? slide.subtitleAr : slide.subtitleEn}
                       </p>
 
@@ -599,7 +589,7 @@ export default function Home() {
             type="button"
             onClick={prevSlide}
             aria-label={isAr ? "الشريحة السابقة" : "Previous slide"}
-            className="flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FBF1D9]/90 hover:bg-[#E8A317] text-[#1F4D2B] items-center justify-center shadow-md opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300"
+            className="flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FBF1D9]/90 hover:bg-[#E8A317] text-[#1F4D2B] items-center justify-center shadow-md opacity-80 hover:opacity-100 focus-visible:opacity-100 transition-all duration-300"
           >
             <i className="fas fa-chevron-left text-sm"></i>
           </button>
@@ -607,7 +597,7 @@ export default function Home() {
             type="button"
             onClick={nextSlide}
             aria-label={isAr ? "الشريحة التالية" : "Next slide"}
-            className="flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FBF1D9]/90 hover:bg-[#E8A317] text-[#1F4D2B] items-center justify-center shadow-md opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300"
+            className="flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FBF1D9]/90 hover:bg-[#E8A317] text-[#1F4D2B] items-center justify-center shadow-md opacity-80 hover:opacity-100 focus-visible:opacity-100 transition-all duration-300"
           >
             <i className="fas fa-chevron-right text-sm"></i>
           </button>
@@ -685,9 +675,11 @@ export default function Home() {
                   onClick={() => openQuickView(product, "home_search")}
                 >
                   {product.image ? (
-                    <img
+                    <ProgressiveImage
                       src={product.image}
                       alt={isAr ? product.titleAr : product.titleEn}
+                      loading="eager"
+                      fetchPriority="high"
                       className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
@@ -709,11 +701,11 @@ export default function Home() {
                 <div className="p-2.5 sm:p-4 flex flex-col flex-grow">
                   <h3
                     title={isAr ? product.titleAr : product.titleEn}
-                    className="font-display text-[14px] sm:text-[17px] font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem] sm:min-h-[3rem]"
+                    className="font-display text-[14px] sm:text-[17px] font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem] sm:min-h-[3rem] line-clamp-2"
                   >
                     {compactProductTitle(isAr ? product.titleAr : product.titleEn)}
                   </h3>
-                  <p className="text-xs sm:text-sm font-medium text-[#6B1B2A] mt-1 mb-2">
+                  <p className="text-xs sm:text-sm font-semibold text-[#5A1622] mt-1 mb-2 min-h-[1.25rem] line-clamp-1">
                     {isAr ? product.subtitleAr : product.subtitleEn}
                   </p>
 
@@ -828,7 +820,7 @@ export default function Home() {
                                     onClick={() => openQuickView(product, "home_featured")}
                                   >
                                     {product.image ? (
-                                      <img
+                                      <ProgressiveImage
                                         src={product.image}
                                         alt={isAr ? product.titleAr : product.titleEn}
                                         loading="lazy"
@@ -850,7 +842,7 @@ export default function Home() {
                                     )}
                                     <div className="hidden lg:flex items-center gap-1.5 absolute top-2 end-2 z-10 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 group/eye">
                                       <span className="pointer-events-none opacity-0 translate-x-1 group-hover/eye:opacity-100 group-hover/eye:translate-x-0 transition-all duration-200 bg-[#181818]/90 text-white text-[11px] font-bold px-2.5 py-1 rounded-md whitespace-nowrap shadow-md">
-                                        {isAr ? "عرض سريع" : "Quick View"}
+                                        {isAr ? "عرض المنتج" : "View product"}
                                       </span>
                                       <button
                                         type="button"
@@ -858,8 +850,8 @@ export default function Home() {
                                           e.stopPropagation();
                                           openQuickView(product, "home_featured_btn");
                                         }}
-                                        aria-label={isAr ? "عرض سريع" : "Quick View"}
-                                        title={isAr ? "عرض سريع" : "Quick View"}
+                                        aria-label={isAr ? "عرض المنتج" : "View product"}
+                                        title={isAr ? "عرض المنتج" : "View product"}
                                         className="w-9 h-9 rounded-full bg-[#181818]/90 hover:bg-[#6B1B2A] text-white border border-white/20 flex items-center justify-center shadow-lg transition-colors"
                                       >
                                         <i className="far fa-eye text-sm"></i>
@@ -870,11 +862,11 @@ export default function Home() {
                                   <div className="p-4 flex flex-col flex-grow">
                                     <h3
                                       title={isAr ? product.titleAr : product.titleEn}
-                                      className="font-display text-[17px] font-bold text-[#1F4D2B] leading-snug min-h-[3rem]"
+                                      className="font-display text-[17px] font-bold text-[#1F4D2B] leading-snug min-h-[3rem] line-clamp-2"
                                     >
                                       {compactProductTitle(isAr ? product.titleAr : product.titleEn)}
                                     </h3>
-                                    <p className="text-sm font-medium text-[#6B1B2A] mt-1 mb-2.5">
+                                    <p className="text-sm font-semibold text-[#5A1622] mt-1 mb-2.5 min-h-[1.25rem] line-clamp-1">
                                       {isAr ? product.subtitleAr : product.subtitleEn}
                                     </p>
 
@@ -950,7 +942,7 @@ export default function Home() {
                               onClick={() => openQuickView(product, "home_featured")}
                             >
                               {product.image ? (
-                                <img
+                                <ProgressiveImage
                                   src={product.image}
                                   alt={isAr ? product.titleAr : product.titleEn}
                                   loading="lazy"
@@ -975,11 +967,11 @@ export default function Home() {
                             <div className="p-2.5 flex flex-col flex-grow">
                               <h3
                                 title={isAr ? product.titleAr : product.titleEn}
-                                className="font-display text-[14px] font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem]"
+                                className="font-display text-[14px] font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem] line-clamp-2"
                               >
                                 {compactProductTitle(isAr ? product.titleAr : product.titleEn)}
                               </h3>
-                              <p className="text-xs font-medium text-[#6B1B2A] mt-1 mb-2">
+                              <p className="text-xs font-semibold text-[#5A1622] mt-1 mb-2 min-h-[1rem] line-clamp-1">
                                 {isAr ? product.subtitleAr : product.subtitleEn}
                               </p>
 
@@ -1017,7 +1009,7 @@ export default function Home() {
             {/* Full Catalog CTA */}
             <div className="flex justify-center sm:justify-end pt-1">
               <Link
-                to="/tuotteemme"
+                to="/products"
                 className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#1F4D2B] hover:text-[#6B1B2A] transition-colors"
               >
                 <span>
@@ -1195,7 +1187,7 @@ export default function Home() {
                               onClick={() => openQuickView(product, "home_benefit_mobile")}
                             >
                               {product.image ? (
-                                <img
+                                <ProgressiveImage
                                   src={product.image}
                                   alt={isAr ? product.titleAr : product.titleEn}
                                   loading="lazy"
@@ -1227,11 +1219,11 @@ export default function Home() {
                             <div className="p-4 text-center">
                               <h3
                                 title={isAr ? product.titleAr : product.titleEn}
-                                className="font-display text-lg font-bold text-[#1F4D2B] leading-snug"
+                                className="font-display text-lg font-bold text-[#1F4D2B] leading-snug min-h-[3.5rem] line-clamp-2"
                               >
                                 {compactProductTitle(isAr ? product.titleAr : product.titleEn)}
                               </h3>
-                              <p className="text-xs font-semibold text-[#6B1B2A] mt-0.5">
+                              <p className="text-xs font-semibold text-[#5A1622] mt-0.5 min-h-[1rem] line-clamp-1">
                                 {isAr ? product.subtitleAr : product.subtitleEn}
                               </p>
                               <div className="mt-3 flex items-center justify-between gap-2 pt-3 border-t border-[#E8A317]/30">
@@ -1299,13 +1291,15 @@ export default function Home() {
                   {visibleBenefitProducts.map((product) => (
                     <div
                       key={`tab-${product.id}`}
-                      className="bg-[#FFFDF7] border border-[#E8A317]/40 rounded-2xl p-5 flex gap-4 items-center hover:border-[#E8A317] hover:shadow-lg transition-all duration-300"
+                      className="bg-[#FFFDF7] border border-[#E8A317]/40 rounded-2xl p-5 flex gap-4 items-center h-full hover:border-[#E8A317] hover:shadow-lg transition-all duration-300"
                     >
                       {product.image ? (
                         <img
                           src={product.image}
                           alt={isAr ? product.titleAr : product.titleEn}
-                          className="w-28 h-28 rounded-xl object-contain shrink-0 bg-[#FBF8EF] border border-[#E8A317]/30"
+                          loading="lazy"
+                          decoding="async"
+                          className="w-28 h-28 rounded-xl object-cover object-center shrink-0 bg-[#FBF8EF] border border-[#E8A317]/30"
                         />
                       ) : (
                         <div className="w-28 h-28 rounded-xl shrink-0 bg-[#FBF1D9] border border-[#E8A317]/30 flex items-center justify-center text-[#B87A14]">
@@ -1318,10 +1312,10 @@ export default function Home() {
                             {isAr ? product.badgeAr : product.badgeEn}
                           </span>
                         )}
-                        <h3 className="font-display text-lg font-bold text-[#1F4D2B] leading-snug">
+                        <h3 className="font-display text-lg font-bold text-[#1F4D2B] leading-snug line-clamp-2">
                           {isAr ? product.titleAr : product.titleEn}
                         </h3>
-                        <p className="text-sm font-semibold text-[#6B1B2A] mt-0.5">
+                        <p className="text-sm font-semibold text-[#5A1622] mt-0.5 min-h-[1.25rem] line-clamp-1">
                           {isAr ? product.subtitleAr : product.subtitleEn}
                         </p>
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -1369,8 +1363,8 @@ export default function Home() {
       </section>
 
       {/* 5. Customer Reviews Section */}
-      <section id="reviews" className="page-shell pt-10 sm:pt-16 pb-16 sm:pb-24">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10 text-center md:text-start">
+      <section id="reviews" className={`page-shell ${reviews.length === 0 ? "pt-8 sm:pt-10 pb-10 sm:pb-12" : "pt-10 sm:pt-16 pb-16 sm:pb-24"}`}>
+        <div className={`flex flex-col md:flex-row md:items-end justify-between gap-4 text-center md:text-start ${reviews.length === 0 ? "mb-5" : "mb-8 sm:mb-10"}`}>
           <div>
             <span className="inline-block text-xs font-bold text-[#6B1B2A] bg-[#FFFDF7] border border-[#E8A317]/60 px-3.5 py-1 rounded-full mb-3">
               {isAr ? "تجارب حقيقية" : "Verified Experiences"}
@@ -1399,7 +1393,7 @@ export default function Home() {
         </div>
 
         {reviews.length === 0 ? (
-          <div className="bg-[#FFFDF7] border border-[#E8A317]/45 rounded-2xl p-8 text-center">
+          <div className="bg-[#FFFDF7] border border-[#E8A317]/45 rounded-2xl px-5 py-6 text-center">
             <p className="font-bold text-base text-[#1F4D2B]">
               {isAr
                 ? "لا توجد تقييمات معتمدة معروضة بعد"
@@ -1470,7 +1464,7 @@ export default function Home() {
             ))}
           </div>
         )}
-        <div className="mt-8 text-center">
+        <div className={`${reviews.length === 0 ? "mt-5" : "mt-8"} text-center`}>
           <button
             type="button"
             onClick={() => setShowFeedbackForm((prev) => !prev)}
@@ -1546,115 +1540,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Quick View Modal */}
-      {quickViewProduct && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setQuickViewProduct(null)}
-        >
-          <div
-            className="bg-[#FBF1D9] border-2 border-[#E8A317] rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl grid sm:grid-cols-2"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="bg-[#FBF8EF] flex flex-col justify-center relative border-b sm:border-b-0 sm:border-e border-[#E8A317]/30">
-              <div className="relative aspect-square w-full overflow-hidden">
-                <img
-                  src={quickViewImage || quickViewProduct.image}
-                  alt={isAr ? quickViewProduct.titleAr : quickViewProduct.titleEn}
-                  className="w-full h-full object-contain"
-                />
-                {(isAr ? quickViewProduct.badgeAr : quickViewProduct.badgeEn) && (
-                  <span
-                    className={`absolute top-4 start-4 text-xs font-bold px-3 py-1 rounded-full shadow-sm ${badgeStyle(
-                      quickViewProduct.badgeTone
-                    )}`}
-                  >
-                    {isAr ? quickViewProduct.badgeAr : quickViewProduct.badgeEn}
-                  </span>
-                )}
-              </div>
-              {quickViewProduct.images && quickViewProduct.images.length > 1 && (
-                <div className="p-2.5 flex gap-2 overflow-x-auto bg-[#FBF1D9]/90 border-t border-[#E8A317]/30">
-                  {quickViewProduct.images.map((imgUrl, idx) => (
-                    <button
-                      key={`${imgUrl}-${idx}`}
-                      type="button"
-                      onClick={() => setQuickViewImage(imgUrl)}
-                      className={`w-12 h-12 rounded-lg overflow-hidden border-2 shrink-0 ${(quickViewImage || quickViewProduct.image) === imgUrl
-                        ? "border-[#1F4D2B]"
-                        : "border-transparent opacity-75"
-                        }`}
-                    >
-                      <img src={imgUrl} alt="" className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="p-5 sm:p-7 flex flex-col justify-between">
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#1F4D2B] leading-snug">
-                    {isAr ? quickViewProduct.titleAr : quickViewProduct.titleEn}
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => setQuickViewProduct(null)}
-                    aria-label={isAr ? "إغلاق" : "Close"}
-                    className="w-8 h-8 rounded-full bg-[#FFFDF7] border border-[#E8A317]/60 hover:bg-[#6B1B2A] hover:text-[#FBF1D9] text-[#1F4D2B] flex items-center justify-center shrink-0 transition-colors"
-                  >
-                    <i className="fas fa-times text-sm"></i>
-                  </button>
-                </div>
-                <p className="text-sm font-bold text-[#6B1B2A] mt-1">
-                  {isAr
-                    ? quickViewProduct.subtitleAr
-                    : quickViewProduct.subtitleEn}
-                </p>
-                {quickViewProduct.priceAr && (
-                  <div className="mt-3 inline-flex items-baseline gap-2 bg-[#FFFDF7] border border-[#E8A317]/50 rounded-xl px-4 py-2 shadow-sm">
-                    <span className="font-display text-2xl sm:text-[26px] font-bold text-[#6B1B2A]">
-                      {isAr ? quickViewProduct.priceAr : quickViewProduct.priceEn}
-                    </span>
-                  </div>
-                )}
-                <p className="text-sm sm:text-[15px] font-medium text-[#1F4D2B] mt-4 leading-7">
-                  {isAr ? quickViewProduct.descAr : quickViewProduct.descEn}
-                </p>
-                <ul className="mt-4 pt-3 border-t border-[#E8A317]/25 space-y-2.5">
-                  {(isAr
-                    ? quickViewProduct.highlightsAr
-                    : quickViewProduct.highlightsEn
-                  ).map((h) => (
-                    <li
-                      key={h}
-                      className="text-sm font-semibold text-[#1F4D2B] flex items-center gap-2.5"
-                    >
-                      <i className="fas fa-check-circle text-[#1F4D2B] text-sm shrink-0"></i>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-6 pt-4 border-t border-[#E8A317]/35 flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleAddToCart(quickViewProduct);
-                    setQuickViewProduct(null);
-                  }}
-                  className="btn-primary w-full justify-center text-sm sm:text-base"
-                >
-                  <i className="fas fa-cart-plus"></i>
-                  <span>{isAr ? "أضف إلى السلة" : "Add to Cart"}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Added to Cart Toast */}
+{/* Added to Cart Toast */}
       {addedToast && (
         <div className="fixed bottom-20 sm:bottom-24 inset-x-4 sm:inset-x-auto sm:end-5 z-50 bg-[#1F4D2B] text-[#FBF1D9] border-2 border-[#E8A317] rounded-2xl shadow-2xl px-4 sm:px-5 py-3 flex items-center justify-between gap-3 sm:max-w-sm animate-fade-in">
           <div className="flex items-center gap-2.5 text-sm font-bold">

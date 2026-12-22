@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Spinner from "../components/Spinner";
 import { CartContext } from "../components/CartContext";
 import { LanguageContext } from "../components/LanguageContext";
-import { submitStoreOrder } from "../api/storeApi";
+import { fetchStoreSettings, submitStoreOrder } from "../api/storeApi";
 import { flushAnalyticsQueue, getSessionId, trackEvent } from "../lib/analytics";
 
 const EGYPT_GOVERNORATES = [
@@ -56,8 +56,8 @@ const Checkout = () => {
   };
   const isAr = language === "ar";
   const navigate = useNavigate();
-  const { state, dispatch } = useContext(CartContext);
-  const totalAmount = state.total;
+  const { state } = useContext(CartContext);
+  const productsTotalAmount = state.total;
 
   const [customerDetails, setCustomerDetails] = useState({
     fullName: "",
@@ -66,6 +66,22 @@ const Checkout = () => {
     governorate: "",
     address: "",
   });
+  const [shippingFeeEgp, setShippingFeeEgp] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchStoreSettings().then((settings) => {
+      if (!cancelled) setShippingFeeEgp(settings.shippingFeeEgp);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const shippingAmount = shippingFeeEgp === null ? null : shippingFeeEgp * 100;
+  const totalAmount =
+    shippingAmount === null
+      ? productsTotalAmount
+      : productsTotalAmount + shippingAmount;
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -98,7 +114,7 @@ const Checkout = () => {
       path: "/checkout",
       metadata: {
         itemCount: state.cartItems?.length || 0,
-        cartTotalEgp: Math.round((totalAmount || 0) / 100),
+        cartTotalEgp: Math.round((productsTotalAmount || 0) / 100),
       },
     });
 
@@ -112,7 +128,7 @@ const Checkout = () => {
           metadata: {
             lastField: lastFieldRef.current,
             touchedCount: touchedFieldsRef.current.size,
-            cartTotalEgp: Math.round((totalAmount || 0) / 100),
+            cartTotalEgp: Math.round((productsTotalAmount || 0) / 100),
             durationSec: Math.round((Date.now() - mountedAtRef.current) / 1000),
           },
         },
@@ -248,35 +264,57 @@ const Checkout = () => {
     if (!result.ok || !result.order) {
       submittingRef.current = false;
       setLoading(false);
-      setSubmitError(
-        isAr
-          ? "تعذر إرسال الطلب للخادم. لم يتم تفريغ السلة — يرجى التأكد من الاتصال والمحاولة مرة أخرى."
-          : "Could not confirm your order with the server. Your cart was preserved — please check your connection and try again."
-      );
+      const serverError = result.error || "";
+      const friendlyError = serverError.includes(
+        "Too many unconfirmed orders"
+      )
+        ? isAr
+          ? "عندك 3 طلبات لسه غير مؤكدة بنفس رقم الواتساب، فالمتجر وقف استقبال طلب جديد مؤقتًا. أكّد أو ألغِ طلبًا منهم الأول، وبعدين جرّب تاني. السلة محفوظة."
+          : "You already have 3 unconfirmed orders with this WhatsApp number, so new orders are temporarily paused. Confirm or cancel one first, then try again. Your cart was preserved."
+        : serverError.includes("Too many order attempts")
+          ? isAr
+            ? "حصلت محاولات طلب كتير في وقت قصير. استنى شوية وجرّب تاني. السلة محفوظة."
+            : "Too many order attempts in a short time. Please wait a little and try again. Your cart was preserved."
+          : serverError.includes("غير متاحة حاليًا")
+            ? serverError
+            : serverError.includes("limited to")
+              ? isAr
+                ? "الكمية أكبر من الحد المسموح لطلب الدفع عند الاستلام. قلّل الكمية أو تواصل مع المتجر للطلبات الكبيرة. السلة محفوظة."
+                : "This quantity is above the cash-on-delivery order limit. Reduce it or contact the store for bulk orders. Your cart was preserved."
+              : isAr
+                ? "تعذر إرسال الطلب للخادم. لم يتم تفريغ السلة — يرجى التأكد من الاتصال والمحاولة مرة أخرى."
+                : "Could not confirm your order with the server. Your cart was preserved — please check your connection and try again.";
+      setSubmitError(friendlyError);
       return;
     }
 
     submittedRef.current = true;
+    // Keep only non-PII confirmation details, briefly, in this tab.
     const confirmedOrder = {
       orderNumber: result.order.orderNumber,
-      fullName: customerDetails.fullName.trim(),
-      whatsapp: normalizeEgyptianMobile(customerDetails.whatsapp),
-      altPhone: normalizeEgyptianMobile(customerDetails.altPhone),
-      governorate: customerDetails.governorate,
-      address: customerDetails.address.trim(),
       totalAmount: result.order.totalEgp * 100,
-      products: state.cartItems,
       paymentMethod: "cash_on_delivery",
       createdAt: result.order.createdAt,
+      expiresAt: Date.now() + 15 * 60 * 1000,
     };
 
-    localStorage.setItem("lastOrder", JSON.stringify(confirmedOrder));
-    localStorage.setItem("userHasPurchased", "true");
-    dispatch({ type: "CLEAR" });
+    try {
+      sessionStorage.setItem(
+        "gadHoneyLastOrder",
+        JSON.stringify(confirmedOrder)
+      );
+      localStorage.removeItem("lastOrder");
+      localStorage.removeItem("userHasPurchased");
+    } catch {
+      // Confirmation storage is optional and must not block checkout.
+    }
     submittingRef.current = false;
     setLoading(false);
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    navigate("/success");
+    // Do not clear the cart here. PrivateRoute redirects /checkout home when
+    // the cart becomes empty, and that redirect can win over navigation to
+    // /success. Success clears the cart after it has mounted.
+    navigate("/success", { replace: true });
   };
 
   return (
@@ -316,9 +354,41 @@ const Checkout = () => {
               )}
             </div>
           )}
-          <div className="flex justify-between items-center">
+          <div className="space-y-2 text-sm text-[#1F4D2B]">
+            <div className="flex justify-between items-center gap-3">
+              <span className="font-bold">
+                {isAr ? "إجمالي المنتجات:" : "Products subtotal:"}
+              </span>
+              <span className="font-bold">
+                {Math.round(productsTotalAmount / 100)} {isAr ? "ج.م" : "EGP"}
+              </span>
+            </div>
+            <div className="flex justify-between items-center gap-3">
+              <span className="font-bold">
+                {isAr ? "رسوم الشحن:" : "Shipping:"}
+              </span>
+              <span className="font-bold text-[#6B1B2A]">
+                {shippingFeeEgp === null
+                  ? isAr
+                    ? "جاري حسابها..."
+                    : "Calculating..."
+                  : shippingFeeEgp === 0
+                    ? isAr
+                      ? "مجاني"
+                      : "Free"
+                    : `${shippingFeeEgp} ${isAr ? "ج.م" : "EGP"}`}
+              </span>
+            </div>
+          </div>
+          <div className="mt-3 pt-3 border-t border-[#E8A317]/30 flex justify-between items-center gap-3">
             <span className="text-[#1F4D2B] font-bold">
-              {isAr ? "الإجمالي:" : "Total:"}
+              {shippingFeeEgp === null
+                ? isAr
+                  ? "الإجمالي قبل الشحن:"
+                  : "Total before shipping:"
+                : isAr
+                  ? "الإجمالي عند الاستلام:"
+                  : "Total due on delivery:"}
             </span>
             <span className="font-display text-2xl font-bold text-[#6B1B2A]">
               {Math.round(totalAmount / 100)} {isAr ? "ج.م" : "EGP"}

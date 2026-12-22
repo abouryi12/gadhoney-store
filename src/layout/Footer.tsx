@@ -49,14 +49,17 @@ export default function Footer() {
               <Link to="/" className="text-xs font-bold text-[#1F4D2B]">
                 {language === "ar" ? "الصفحة الرئيسية" : "Home"}
               </Link>
-              <Link to="/tuotteemme" className="text-xs font-bold text-[#1F4D2B]">
+              <Link to="/products" className="text-xs font-bold text-[#1F4D2B]">
                 {language === "ar" ? "جميع المنتجات" : "All Products"}
               </Link>
               <Link to="/cart" className="text-xs font-bold text-[#1F4D2B]">
                 {language === "ar" ? "سلة التسوق" : "Shopping Cart"}
               </Link>
-              <Link to="/tarinamme" className="text-xs font-bold text-[#1F4D2B]">
+              <Link to="/our-story" className="text-xs font-bold text-[#1F4D2B]">
                 {language === "ar" ? "قصتنا" : "Our story"}
+              </Link>
+              <Link to="/gallery" className="text-xs font-bold text-[#1F4D2B]">
+                {language === "ar" ? "معرض الصور" : "Gallery"}
               </Link>
             </div>
 
@@ -64,13 +67,10 @@ export default function Footer() {
               <p className="text-xs font-bold text-[#6B1B2A] border-b border-[#E8A317]/25 pb-1.5">
                 {language === "ar" ? "خدمة العملاء" : "Customer Service"}
               </p>
-              <Link to="/galleria" className="text-xs font-bold text-[#1F4D2B]">
-                {language === "ar" ? "معرض الصور" : "Gallery"}
-              </Link>
-              <Link to="/myyntiehdot" className="text-xs font-bold text-[#1F4D2B]">
+              <Link to="/sales-and-delivery" className="text-xs font-bold text-[#1F4D2B]">
                 {language === "ar" ? "شروط البيع والتوصيل" : "Sales & Delivery"}
               </Link>
-              <Link to="/tietosuojaseloste" className="text-xs font-bold text-[#1F4D2B]">
+              <Link to="/privacy-policy" className="text-xs font-bold text-[#1F4D2B]">
                 {language === "ar" ? "سياسة الخصوصية" : "Privacy Policy"}
               </Link>
             </div>
@@ -78,7 +78,7 @@ export default function Footer() {
 
           <div className="grid grid-cols-2 gap-2.5">
             <Link
-              to="/tuotteemme"
+              to="/products"
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#1F4D2B] text-[#FBF1D9] text-xs font-bold shadow-sm"
             >
               <i className="fas fa-store text-[#E8A317]"></i>
@@ -140,7 +140,7 @@ export default function Footer() {
               {language === "ar" ? "الصفحة الرئيسية" : "Home"}
             </Link>
             <Link
-              to="/tuotteemme"
+              to="/products"
               className="text-sm sm:text-[15px] font-bold text-[#1F4D2B] hover:text-[#6B1B2A] transition-colors"
             >
               {language === "ar" ? "جميع المنتجات" : "All Products"}
@@ -152,13 +152,13 @@ export default function Footer() {
               {language === "ar" ? "سلة التسوق" : "Shopping Cart"}
             </Link>
             <Link
-              to="/tarinamme"
+              to="/our-story"
               className="text-sm sm:text-[15px] font-bold text-[#1F4D2B] hover:text-[#6B1B2A] transition-colors"
             >
               {language === "ar" ? "قصتنا" : "Our story"}
             </Link>
             <Link
-              to="/galleria"
+              to="/gallery"
               className="text-sm sm:text-[15px] font-bold text-[#1F4D2B] hover:text-[#6B1B2A] transition-colors"
             >
               {language === "ar" ? "معرض الصور" : "Gallery"}
@@ -171,7 +171,7 @@ export default function Footer() {
               {language === "ar" ? "خدمة العملاء" : "Customer Service"}
             </p>
             <Link
-              to="/myyntiehdot"
+              to="/sales-and-delivery"
               className="text-sm sm:text-[15px] font-bold text-[#1F4D2B] hover:text-[#6B1B2A] transition-colors"
             >
               {language === "ar"
@@ -179,16 +179,10 @@ export default function Footer() {
                 : "Sales and delivery conditions"}
             </Link>
             <Link
-              to="/tietosuojaseloste"
+              to="/privacy-policy"
               className="text-sm sm:text-[15px] font-bold text-[#1F4D2B] hover:text-[#6B1B2A] transition-colors"
             >
               {language === "ar" ? "سياسة الخصوصية" : "Privacy Policy"}
-            </Link>
-            <Link
-              to="/galleria"
-              className="text-sm sm:text-[15px] font-bold text-[#1F4D2B] hover:text-[#6B1B2A] transition-colors"
-            >
-              {language === "ar" ? "معرض الصور" : "Gallery"}
             </Link>
           </div>
 
@@ -204,7 +198,7 @@ export default function Footer() {
             </p>
             <div className="flex flex-col gap-2.5">
               <Link
-                to="/tuotteemme"
+                to="/products"
                 className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#1F4D2B] text-[#FBF1D9] text-xs font-bold hover:bg-[#6B1B2A] transition-colors"
               >
                 <i className="fas fa-store"></i>
@@ -221,9 +215,14 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 md:mt-12 pt-5 md:pt-6 border-t border-[#E8A317]/40 text-center text-xs sm:text-sm font-semibold text-[#1F4D2B]">
-          {language === "ar" ? "جميع الحقوق محفوظة" : "Copyright"} &#169;{" "}
-          {currentYear} Gad Honey
+        <div
+          dir="ltr"
+          className="mt-8 md:mt-12 pt-5 md:pt-6 border-t border-[#E8A317]/40 text-center text-xs sm:text-sm font-semibold text-[#1F4D2B]"
+        >
+          <span dir={language === "ar" ? "rtl" : "ltr"}>
+            {language === "ar" ? "جميع الحقوق محفوظة" : "Copyright"}
+          </span>{" "}
+          <span className="whitespace-nowrap">&#169; {currentYear} Gad Honey</span>
         </div>
       </div>
     </footer>

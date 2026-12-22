@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import { LanguageContext } from "./LanguageContext";
+import { CartContext } from "./CartContext";
 import FeedbackWidget from "./FeedbackWidget";
 
 const Success = () => {
@@ -9,24 +10,52 @@ const Success = () => {
     setLanguage: (language: string) => void;
   };
   const isAr = language === "ar";
+  const { dispatch } = useContext(CartContext);
   const confirmationHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    // Clear only after /success has mounted. Clearing in Checkout makes
+    // PrivateRoute redirect the empty-cart checkout page home.
+    dispatch({ type: "CLEAR" });
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     confirmationHeadingRef.current?.focus();
-  }, []);
+  }, [dispatch]);
 
   const lastOrder = useMemo(() => {
     try {
-      const raw = localStorage.getItem("lastOrder");
-      return raw ? JSON.parse(raw) : null;
+      // Remove legacy PII-bearing confirmation data from older builds.
+      localStorage.removeItem("lastOrder");
+      localStorage.removeItem("userHasPurchased");
+      const raw = sessionStorage.getItem("gadHoneyLastOrder");
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (!parsed || Number(parsed.expiresAt) <= Date.now()) {
+        sessionStorage.removeItem("gadHoneyLastOrder");
+        return null;
+      }
+      return {
+        orderNumber: String(parsed.orderNumber || "").slice(0, 64),
+        totalAmount: Number.isFinite(Number(parsed.totalAmount))
+          ? Number(parsed.totalAmount)
+          : 0,
+      };
     } catch {
       return null;
     }
   }, []);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        sessionStorage.removeItem("gadHoneyLastOrder");
+      } catch {
+        // Storage may be unavailable.
+      }
+    }, 15 * 60 * 1000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
-    <div className="py-16 sm:py-24 page-shell">
+    <div className="py-16 sm:py-24 page-shell" data-clarity-mask="true">
       <div className="max-w-2xl mx-auto bg-[#FFFDF7] border-2 border-[#E8A317]/60 rounded-3xl p-8 sm:p-10 text-center shadow-sm">
         <div className="w-16 h-16 rounded-full bg-[#1F4D2B] text-[#E8A317] flex items-center justify-center mx-auto mb-5 text-2xl">
           <i className="fas fa-check"></i>
@@ -52,28 +81,6 @@ const Success = () => {
                 {lastOrder.orderNumber}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="font-bold">{isAr ? "الاسم:" : "Name:"}</span>
-              <span>{lastOrder.fullName}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="font-bold">
-                {isAr ? "رقم الواتساب:" : "WhatsApp:"}
-              </span>
-              <span dir="ltr">{lastOrder.whatsapp}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="font-bold">
-                {isAr ? "المحافظة:" : "Governorate:"}
-              </span>
-              <span>{lastOrder.governorate}</span>
-            </div>
-            <div className="flex justify-between gap-4">
-              <span className="font-bold shrink-0">
-                {isAr ? "العنوان:" : "Address:"}
-              </span>
-              <span className="text-end">{lastOrder.address}</span>
-            </div>
             <div className="flex justify-between pt-2 border-t border-[#E8A317]/35">
               <span className="font-bold">
                 {isAr ? "طريقة الدفع:" : "Payment:"}
@@ -98,7 +105,7 @@ const Success = () => {
           <FeedbackWidget pagePath="/success" compact />
         </div>
 
-        <Link to="/tuotteemme" className="btn-primary">
+        <Link to="/products" className="btn-primary">
           {isAr ? "مواصلة التسوق" : "Continue shopping"}
         </Link>
       </div>

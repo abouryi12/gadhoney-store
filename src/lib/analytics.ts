@@ -51,10 +51,18 @@ export function getSessionId(): string {
   }
 }
 
+export function hasAnalyticsConsent(): boolean {
+  try {
+    return localStorage.getItem("cookieConsent") === "true";
+  } catch {
+    return false;
+  }
+}
+
 /** Only returns a persistent anonymous visitor ID if cookie consent was explicitly granted. */
 function getConsentAwareVisitorId(): string | undefined {
   try {
-    if (localStorage.getItem("cookieConsent") !== "true") {
+    if (!hasAnalyticsConsent()) {
       localStorage.removeItem(VISITOR_KEY);
       return undefined;
     }
@@ -84,12 +92,71 @@ function getLocale(): "ar" | "en" {
   return "ar";
 }
 
+const FORBIDDEN_METADATA_KEYS = new Set([
+  "query",
+  "search",
+  "searchterm",
+  "term",
+  "name",
+  "fullname",
+  "phone",
+  "phonenumber",
+  "whatsapp",
+  "whatsappnumber",
+  "email",
+  "emailaddress",
+  "address",
+  "token",
+  "accesstoken",
+  "password",
+  "secret",
+]);
+
+function sanitizeMetadata(
+  metadata: TrackEventPayload["metadata"]
+): Record<string, string | number | boolean | string[]> | undefined {
+  if (!metadata) return undefined;
+  const clean: Record<string, string | number | boolean | string[]> = {};
+  for (const [key, value] of Object.entries(metadata).slice(0, 20)) {
+    const normalizedKey = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (FORBIDDEN_METADATA_KEYS.has(normalizedKey) || value == null) continue;
+    if (typeof value === "string") clean[key] = value.slice(0, 100);
+    else if (typeof value === "number" && Number.isFinite(value)) clean[key] = value;
+    else if (typeof value === "boolean") clean[key] = value;
+    else if (Array.isArray(value)) {
+      clean[key] = value
+        .filter((item): item is string => typeof item === "string")
+        .slice(0, 10)
+        .map((item) => item.slice(0, 100));
+    }
+  }
+  return Object.keys(clean).length ? clean : undefined;
+}
+
+function sanitizePath(path: string): string {
+  const pathname = path.split(/[?#]/, 1)[0] || "/";
+  return pathname.startsWith("/") ? pathname.slice(0, 200) : "/";
+}
+
+function referrerOrigin(): string | undefined {
+  if (typeof document === "undefined" || !document.referrer) return undefined;
+  try {
+    return new URL(document.referrer).origin;
+  } catch {
+    return undefined;
+  }
+}
+
 export function flushAnalyticsQueue(useBeacon = false): void {
   if (flushTimer) {
     clearTimeout(flushTimer);
     flushTimer = null;
   }
   if (eventQueue.length === 0) return;
+  if (!hasAnalyticsConsent()) {
+    eventQueue = [];
+    return;
+  }
   const batch = eventQueue.splice(0, 50);
   sendAnalyticsBatch(batch, useBeacon);
 }
@@ -113,6 +180,10 @@ export function trackEvent(
   options: { immediate?: boolean; useBeacon?: boolean } = {}
 ): void {
   try {
+    if (!hasAnalyticsConsent()) {
+      eventQueue = [];
+      return;
+    }
     bindLifecycleOnce();
     const path =
       payload.path ||
@@ -124,16 +195,13 @@ export function trackEvent(
       sessionId: getSessionId(),
       visitorId: getConsentAwareVisitorId(),
       timestamp: new Date().toISOString(),
-      path,
-      referrer:
-        typeof document !== "undefined" && document.referrer
-          ? document.referrer.slice(0, 200)
-          : undefined,
+      path: sanitizePath(path),
+      referrer: referrerOrigin(),
       deviceType: getDeviceType(),
       locale: getLocale(),
       productId: payload.productId,
       productCategory: payload.productCategory,
-      metadata: payload.metadata,
+      metadata: sanitizeMetadata(payload.metadata),
     };
 
     if (options.useBeacon) {

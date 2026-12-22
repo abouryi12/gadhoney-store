@@ -12,7 +12,15 @@ function PrivateRoute({ element, path, redirectTo }: PrivateRouteProps) {
   const { state } = useContext(CartContext);
   const cartIsEmpty = state.cartItems.length === 0;
 
-  const userHasPurchased = localStorage.getItem("userHasPurchased") === "true";
+  let userHasPurchased = false;
+  try {
+    const raw = sessionStorage.getItem("gadHoneyLastOrder");
+    const parsed = raw ? JSON.parse(raw) : null;
+    userHasPurchased = Number(parsed?.expiresAt) > Date.now();
+    if (!userHasPurchased) sessionStorage.removeItem("gadHoneyLastOrder");
+  } catch {
+    userHasPurchased = false;
+  }
 
   let condition;
 

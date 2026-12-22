@@ -7,7 +7,7 @@
   --color-burgundy: #6B1B2A;
   --color-amber: #E8A317;
   --color-mist: #FBF1D9;
-  --color-ink: #1F4D2B;
+  --color-ink: #173D22;
   --color-border: rgba(232, 163, 23, 0.35);
 }
 
@@ -22,7 +22,55 @@ body {
   background-color: var(--color-mist);
   color: var(--color-ink);
   font-family: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+  font-weight: 500;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Site-wide Arabic readability: keep the same font, strengthen small text. */
+p,
+li,
+label {
+  font-weight: 500;
+}
+
+.product-surface p,
+footer p,
+footer a,
+footer li {
+  font-weight: 600;
+}
+
+footer .text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+footer .text-sm {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  color: #173d22;
+  font-weight: 600;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(90, 22, 34, 0.82) !important;
+  font-weight: 500;
+  opacity: 1;
 }
 
 #root {
@@ -72,6 +120,7 @@ h3,
 
   .product-surface {
     @apply bg-[#FFFDF7] border border-[#E8A317]/40 rounded-2xl overflow-hidden transition-all duration-300 hover:border-[#E8A317] hover:shadow-xl hover:shadow-[#6B1B2A]/10;
+    height: 100%;
   }
 
   .review-card {

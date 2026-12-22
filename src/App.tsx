@@ -3,6 +3,7 @@ import Navbar from "./layout/Navbar";
 import Home from "./pages/Home";
 import OurStory from "./pages/OurStory";
 import Products from "./pages/Products";
+import ProductDetail from "./pages/ProductDetail";
 import SalesAndDeliveryConditions from "./pages/SalesAndDeliveryConditions";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -21,7 +22,15 @@ import { SHOP } from "./config";
 import { initClarityIfConsented, trackEvent } from "./lib/analytics";
 
 function App() {
-  const [language, setLanguage] = useState("ar");
+  const [language, setLanguageState] = useState(() => {
+    const savedLanguage = localStorage.getItem("gadHoneyLanguage");
+    return savedLanguage === "en" ? "en" : "ar";
+  });
+  const setLanguage = (nextLanguage: string) => {
+    const normalizedLanguage = nextLanguage === "en" ? "en" : "ar";
+    localStorage.setItem("gadHoneyLanguage", normalizedLanguage);
+    setLanguageState(normalizedLanguage);
+  };
   const [cookieConsent, setCookieConsent] = useState(
     () => localStorage.getItem("cookieConsent") ?? ""
   );
@@ -68,14 +77,15 @@ function App() {
           <div className="flex-grow">
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/tarinamme" element={<OurStory />} />
-              <Route path="/tuotteemme" element={<Products />} />
-              <Route path="/galleria" element={<Gallery />} />
+              <Route path="/our-story" element={<OurStory />} />
+              <Route path="/products" element={<Products />} />
+              <Route path="/products/:productId" element={<ProductDetail />} />
+              <Route path="/gallery" element={<Gallery />} />
               <Route
-                path="/myyntiehdot"
+                path="/sales-and-delivery"
                 element={<SalesAndDeliveryConditions />}
               />
-              <Route path="/tietosuojaseloste" element={<PrivacyPolicy />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route
                 path="/cart"
                 element={SHOP ? <Cart /> : <Navigate to="/" replace />}
@@ -98,6 +108,27 @@ function App() {
                 path="/success"
                 element={SHOP ? <Success /> : <Navigate to="/" replace />}
               />
+              <Route
+                path="/tuotteemme"
+                element={<Navigate to="/products" replace />}
+              />
+              <Route
+                path="/tarinamme"
+                element={<Navigate to="/our-story" replace />}
+              />
+              <Route
+                path="/galleria"
+                element={<Navigate to="/gallery" replace />}
+              />
+              <Route
+                path="/myyntiehdot"
+                element={<Navigate to="/sales-and-delivery" replace />}
+              />
+              <Route
+                path="/tietosuojaseloste"
+                element={<Navigate to="/privacy-policy" replace />}
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
           {cookieConsent === "" && (

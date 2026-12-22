@@ -4,6 +4,7 @@ import { CartContext } from "../components/CartContext";
 import { Link } from "react-router-dom";
 import Spinner from "../components/Spinner";
 import ProgressiveImage from "../components/ProgressiveImage";
+import AddedToCartToast from "../components/AddedToCartToast";
 import {
   fetchStoreProducts,
   resolveProductImageUrl,
@@ -31,10 +32,7 @@ export default function Products() {
   const { dispatch } = useContext(CartContext);
   const [isLoading, setIsLoading] = useState(true);
   const [addedId, setAddedId] = useState<string | null>(null);
-  const [selectedProduct, setSelectedProduct] = useState<ProductListItem | null>(
-    null
-  );
-  const [activeImage, setActiveImage] = useState<string>("");
+  const [addedToast, setAddedToast] = useState<string | null>(null);
   const [items, setItems] = useState<ProductListItem[]>([]);
   const isAr = language === "ar";
 
@@ -80,6 +78,12 @@ export default function Products() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!addedToast) return;
+    const timer = setTimeout(() => setAddedToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [addedToast]);
+
   const addToCart = (item: ProductListItem) => {
     dispatch({
       type: "ADD",
@@ -93,7 +97,7 @@ export default function Products() {
     });
     trackEvent({
       eventName: "add_to_cart",
-      path: "/tuotteemme",
+      path: "/products",
       productId: item.id,
       metadata: {
         quantity: 1,
@@ -102,18 +106,8 @@ export default function Products() {
       },
     });
     setAddedId(item.id);
+    setAddedToast(isAr ? item.nameAr : item.nameEn);
     setTimeout(() => setAddedId(null), 2000);
-  };
-
-  const openDetails = (item: ProductListItem) => {
-    setSelectedProduct(item);
-    setActiveImage(item.image || item.images?.[0] || "");
-    trackEvent({
-      eventName: "product_view",
-      path: "/tuotteemme",
-      productId: item.id,
-      metadata: { source: "products_page" },
-    });
   };
 
   const actionClass =
@@ -160,17 +154,20 @@ export default function Products() {
         </div>
       ) : (
         <div className="page-shell grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <article key={item.id} className="product-surface flex flex-col h-full">
-              <div
-                className="relative aspect-square w-full shrink-0 overflow-hidden bg-[#FBF8EF] cursor-pointer"
-                onClick={() => openDetails(item)}
+              <Link
+                to={`/products/${item.id}`}
+                className="relative block aspect-square w-full shrink-0 overflow-hidden bg-[#FBF8EF]"
+                aria-label={isAr ? item.nameAr : item.nameEn}
               >
                 {item.image ? (
                   <ProgressiveImage
                     className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
                     src={item.image}
                     alt={item.alt}
+                    loading={index < 8 ? "eager" : "lazy"}
+                    fetchPriority={index < 4 ? "high" : "auto"}
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-[#B87A14]">
@@ -182,20 +179,22 @@ export default function Products() {
                     {item.badgeAr}
                   </span>
                 )}
-              </div>
+              </Link>
               <div className="p-3 sm:p-4 flex flex-col flex-grow">
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-2">
                   <h2
                     title={isAr ? item.nameAr : item.nameEn}
-                    className="font-display text-[14px] sm:text-base font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem] sm:min-h-[2.75rem]"
+                    className="font-display text-[14px] sm:text-base font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem] sm:min-h-[2.75rem] line-clamp-2"
                   >
-                    {isAr ? item.nameAr : item.nameEn}
+                    <Link to={`/products/${item.id}`}>
+                      {isAr ? item.nameAr : item.nameEn}
+                    </Link>
                   </h2>
                   <p className="font-display text-sm sm:text-lg font-bold text-[#6B1B2A] whitespace-nowrap">
                     {Math.round(item.price / 100)} {isAr ? "ج.م" : "EGP"}
                   </p>
                 </div>
-                <p className="hidden sm:block mt-2 text-[#1F4D2B]/85 font-medium text-xs leading-relaxed line-clamp-2 flex-grow">
+                <p className="hidden sm:block mt-2 text-[#1F4D2B] font-medium text-[13px] leading-relaxed line-clamp-2 min-h-[2.6rem] flex-grow">
                   {isAr ? item.descAr : item.descEn}
                 </p>
                 <button
@@ -227,81 +226,7 @@ export default function Products() {
         </Link>
       </div>
 
-      {selectedProduct && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setSelectedProduct(null)}
-        >
-          <div
-            className="bg-[#FBF1D9] border-2 border-[#E8A317] rounded-2xl sm:rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl grid sm:grid-cols-2"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="bg-[#FBF8EF] flex flex-col justify-center border-b sm:border-b-0 sm:border-e border-[#E8A317]/30">
-              <div className="aspect-square w-full overflow-hidden">
-                <img
-                  src={activeImage || selectedProduct.image}
-                  alt={selectedProduct.alt}
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              {selectedProduct.images.length > 1 && (
-                <div className="p-2 flex gap-2 overflow-x-auto bg-[#FBF1D9]/80 border-t border-[#E8A317]/30">
-                  {selectedProduct.images.map((imgUrl, idx) => (
-                    <button
-                      key={`${imgUrl}-${idx}`}
-                      type="button"
-                      onClick={() => setActiveImage(imgUrl)}
-                      className={`w-12 h-12 rounded-lg overflow-hidden border-2 shrink-0 ${
-                        (activeImage || selectedProduct.image) === imgUrl
-                          ? "border-[#1F4D2B]"
-                          : "border-transparent opacity-75"
-                      }`}
-                    >
-                      <img src={imgUrl} alt="" className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="p-6 flex flex-col justify-between gap-4">
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-display text-xl font-bold text-[#1F4D2B]">
-                    {isAr ? selectedProduct.nameAr : selectedProduct.nameEn}
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProduct(null)}
-                    aria-label={isAr ? "إغلاق" : "Close"}
-                    className="w-8 h-8 rounded-full bg-[#FFFDF7] border border-[#E8A317]/60 text-[#1F4D2B] flex items-center justify-center shrink-0"
-                  >
-                    <i className="fas fa-times text-sm"></i>
-                  </button>
-                </div>
-                <div className="mt-3 inline-flex items-baseline gap-2 bg-[#FFFDF7] border border-[#E8A317]/50 rounded-xl px-4 py-1.5 shadow-sm">
-                  <span className="font-display text-2xl font-bold text-[#6B1B2A]">
-                    {Math.round(selectedProduct.price / 100)} {isAr ? "ج.م" : "EGP"}
-                  </span>
-                </div>
-                <p className="text-sm sm:text-[15px] font-medium text-[#1F4D2B] mt-4 leading-7">
-                  {isAr ? selectedProduct.descAr : selectedProduct.descEn}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  addToCart(selectedProduct);
-                  setSelectedProduct(null);
-                }}
-                className="btn-primary w-full justify-center text-sm"
-              >
-                <i className="fas fa-cart-plus"></i>
-                <span>{isAr ? "أضف للسلة" : "Add to Cart"}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AddedToCartToast title={addedToast} isAr={isAr} />
     </div>
   );
 }

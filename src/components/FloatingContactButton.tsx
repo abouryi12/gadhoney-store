@@ -3,6 +3,7 @@ import { LanguageContext } from "./LanguageContext";
 import {
   DEFAULT_CONTACT_SETTINGS,
   fetchStoreSettings,
+  resolveFacebookUrl,
   StoreContactSettings,
 } from "../api/storeApi";
 
@@ -27,10 +28,11 @@ export default function FloatingContactButton() {
 
   const cleanWaDigits = settings.whatsappNumber.replace(/[^\d]/g, "");
   const facebookHref =
-    settings.facebookUrl || DEFAULT_CONTACT_SETTINGS.facebookUrl;
+    resolveFacebookUrl(settings.facebookUrl) ||
+    DEFAULT_CONTACT_SETTINGS.facebookUrl;
 
   return (
-    <div className="fixed bottom-4 end-4 sm:bottom-5 sm:end-5 z-40 flex flex-col items-end gap-2">
+    <div className="fixed bottom-3 end-3 sm:bottom-5 sm:end-5 z-40 flex flex-col items-end gap-2">
       {open && (
         <div className="bg-[#FFFDF7] border-2 border-[#E8A317] rounded-2xl shadow-2xl p-3 w-64 space-y-2 transition-all duration-150">
           <p className="text-xs font-extrabold text-[#1F4D2B] px-2 pt-0.5">
@@ -94,7 +96,7 @@ export default function FloatingContactButton() {
           setOpen((prev) => !prev);
         }}
         aria-label={isAr ? "تواصل معنا" : "Contact us"}
-        className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#6B1B2A] hover:bg-[#1F4D2B] text-[#FBF1D9] border-2 border-[#E8A317] shadow-lg shadow-[#6B1B2A]/25 flex items-center justify-center transition-transform duration-300 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8A317] focus-visible:ring-offset-2"
+        className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#6B1B2A] hover:bg-[#1F4D2B] text-[#FBF1D9] border-2 border-[#E8A317] shadow-lg shadow-[#6B1B2A]/25 flex items-center justify-center transition-transform duration-300 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8A317] focus-visible:ring-offset-2"
       >
         <i className={`fas ${open ? "fa-times" : "fa-comment-dots"} text-lg sm:text-xl`}></i>
       </button>

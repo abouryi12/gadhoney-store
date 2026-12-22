@@ -46,7 +46,7 @@ export default function Navbar() {
       trackEvent({
         eventName: "search_performed",
         path: "/",
-        metadata: { query: q.slice(0, 80) },
+        metadata: { queryLength: q.length },
       });
     }
     navigate(q ? `/?q=${encodeURIComponent(q)}#featured-products` : "/#featured-products");
@@ -147,19 +147,19 @@ export default function Navbar() {
               <li>
                 <Link
                   className={desktopLinkClass}
-                  to="/tuotteemme"
+                  to="/products"
                   onClick={closeNav}
                 >
                   {language === "ar" ? "منتجاتنا" : "Products"}
                 </Link>
               </li>
               <li>
-                <Link className={desktopLinkClass} to="/tarinamme" onClick={closeNav}>
+                <Link className={desktopLinkClass} to="/our-story" onClick={closeNav}>
                   {language === "ar" ? "قصتنا" : "Our story"}
                 </Link>
               </li>
               <li>
-                <Link className={desktopLinkClass} to="/galleria" onClick={closeNav}>
+                <Link className={desktopLinkClass} to="/gallery" onClick={closeNav}>
                   {language === "ar" ? "المعرض" : "Gallery"}
                 </Link>
               </li>
@@ -256,7 +256,7 @@ export default function Navbar() {
           <li>
             <Link
               className={mobileLinkClass}
-              to="/tuotteemme"
+              to="/products"
               onClick={closeNav}
             >
               {language === "ar" ? "منتجاتنا" : "Products"}
@@ -265,7 +265,7 @@ export default function Navbar() {
           <li>
             <Link
               className={mobileLinkClass}
-              to="/tarinamme"
+              to="/our-story"
               onClick={closeNav}
             >
               {language === "ar" ? "قصتنا" : "Our story"}
@@ -274,7 +274,7 @@ export default function Navbar() {
           <li>
             <Link
               className={mobileLinkClass}
-              to="/galleria"
+              to="/gallery"
               onClick={closeNav}
             >
               {language === "ar" ? "المعرض" : "Gallery"}

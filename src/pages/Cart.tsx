@@ -81,7 +81,7 @@ const Cart = () => {
           <p className="text-[#6B1B2A]/85 text-lg mb-8">
             {language === "ar" ? "سلة التسوق فارغة حالياً." : "Your cart is currently empty."}
           </p>
-          <Link to="/tuotteemme" className="btn-primary">
+          <Link to="/products" className="btn-primary">
             {language === "ar" ? "تصفح المنتجات" : "Browse products"}
           </Link>
         </div>
@@ -162,7 +162,7 @@ const Cart = () => {
               </span>
             </div>
             <div className="flex flex-col-reverse sm:flex-row flex-wrap gap-3">
-              <Link to="/tuotteemme" className="btn-secondary text-sm w-full sm:w-auto justify-center">
+              <Link to="/products" className="btn-secondary text-sm w-full sm:w-auto justify-center">
                 {language === "ar" ? "إضافة منتجات أخرى" : "Continue shopping"}
               </Link>
               <Link to="/checkout" className="btn-primary text-sm w-full sm:w-auto justify-center">

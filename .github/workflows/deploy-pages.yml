@@ -1,6 +1,9 @@
 name: Deploy Storefront to GitHub Pages
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -28,9 +31,7 @@ jobs:
       - name: Build storefront
         run: npm run build
         env:
-          # Set this as a repository variable before the first deployment:
-          # https://api.gadhoneycom.tech/api
-          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
+          VITE_API_BASE: ${{ vars.VITE_API_BASE || 'https://api.gadhoneycom.tech/api' }}
           VITE_BASE_PATH: /
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
