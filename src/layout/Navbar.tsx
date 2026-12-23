@@ -34,7 +34,7 @@ export default function Navbar() {
     { to: "/products", icon: "fa-shopping-basket", ar: "منتجاتنا", en: "Products" },
     { to: "/our-story", icon: "fa-seedling", ar: "قصتنا", en: "Our story" },
     { to: "/gallery", icon: "fa-images", ar: "المعرض", en: "Gallery" },
-    { to: "/track-order", icon: "fa-truck-fast", ar: "تتبع طلبك", en: "Track order" },
+    { to: "/track-order", icon: "fa-truck", ar: "تتبع طلبك", en: "Track order" },
   ];
 
   const toggleSideNav = () => {
