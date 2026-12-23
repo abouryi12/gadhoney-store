@@ -110,22 +110,16 @@ export default function Products() {
     setTimeout(() => setAddedId(null), 2000);
   };
 
-  const actionClass =
-    "inline-flex items-center justify-center gap-1.5 sm:gap-2 w-full mt-3 sm:mt-6 px-3 py-2 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold bg-[#E8A317] text-[#1F4D2B] rounded-xl transition-colors hover:bg-[#6B1B2A] hover:text-[#FBF1D9]";
-
   return (
-    <div className="py-10 sm:py-20 bg-[#FBF1D9]">
-      <div className="page-shell text-center mb-10 sm:mb-14">
-        <span className="inline-block text-xs font-bold text-[#6B1B2A] bg-[#FFFDF7] border border-[#E8A317]/60 px-3.5 py-1 rounded-full mb-3">
-          {isAr ? "المتجر الإلكتروني" : "Shop"}
-        </span>
-        <h1 className="section-heading">
+    <div className="bg-[#FBF1D9] py-6 sm:py-20">
+      <div className="page-shell mb-6 text-center sm:mb-14">
+        <h1 className="section-heading max-sm:text-[25px]">
           {isAr ? "منتجاتنا" : "Our products"}
         </h1>
-        <p className="mt-4 text-[#6B1B2A] font-semibold max-w-2xl mx-auto text-base sm:text-lg">
+        <p className="mx-auto mt-2 max-w-2xl text-sm font-semibold text-[#6B1B2A] sm:mt-4 sm:text-lg">
           {isAr
-            ? "عسل غير مسخن ومنتجات نحل مباشرة من منحلنا الصغير — أضفها مباشرة إلى سلة التسوق."
-            : "Unheated honey and bee products straight from our small apiary — add directly to your cart."}
+            ? "عسل خام ومنتجات نحل من منحلنا لبيتك"
+            : "Raw honey and bee products from our apiary to your home"}
         </p>
       </div>
 
@@ -158,7 +152,7 @@ export default function Products() {
             <article key={item.id} className="product-surface flex flex-col h-full">
               <Link
                 to={`/products/${item.id}`}
-                className="relative block aspect-square w-full shrink-0 overflow-hidden bg-[#FBF8EF]"
+                className="relative block aspect-[4/3.4] w-full shrink-0 overflow-hidden bg-[#FBF8EF] sm:aspect-square"
                 aria-label={isAr ? item.nameAr : item.nameEn}
               >
                 {item.image ? (
@@ -175,51 +169,51 @@ export default function Products() {
                   </div>
                 )}
                 {item.badgeAr && (
-                  <span className="absolute top-2 start-2 sm:top-3 sm:start-3 bg-[#1F4D2B] text-[#FBF1D9] border border-[#E8A317]/60 text-[10px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-full">
+                  <span className="absolute start-3 top-3 hidden rounded-full border border-[#E8A317]/60 bg-[#1F4D2B] px-2.5 py-0.5 text-xs font-bold text-[#FBF1D9] sm:block">
                     {item.badgeAr}
                   </span>
                 )}
               </Link>
-              <div className="p-3 sm:p-4 flex flex-col flex-grow">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-2">
-                  <h2
-                    title={isAr ? item.nameAr : item.nameEn}
-                    className="font-display text-[14px] sm:text-base font-bold text-[#1F4D2B] leading-snug min-h-[2.45rem] sm:min-h-[2.75rem] line-clamp-2"
-                  >
-                    <Link to={`/products/${item.id}`}>
-                      {isAr ? item.nameAr : item.nameEn}
-                    </Link>
-                  </h2>
-                  <p className="font-display text-sm sm:text-lg font-bold text-[#6B1B2A] whitespace-nowrap">
-                    {Math.round(item.price / 100)} {isAr ? "ج.م" : "EGP"}
-                  </p>
-                </div>
-                <p className="hidden sm:block mt-2 text-[#1F4D2B] font-medium text-[13px] leading-relaxed line-clamp-2 min-h-[2.6rem] flex-grow">
+              <div className="flex flex-grow flex-col p-2.5 sm:p-4">
+                <h2
+                  title={isAr ? item.nameAr : item.nameEn}
+                  className="line-clamp-2 min-h-[2.45rem] font-display text-[14px] font-bold leading-snug text-[#1F4D2B] sm:min-h-[2.75rem] sm:text-base"
+                >
+                  <Link to={`/products/${item.id}`}>
+                    {isAr ? item.nameAr : item.nameEn}
+                  </Link>
+                </h2>
+                <p className="mt-2 hidden min-h-[2.6rem] flex-grow text-[13px] font-medium leading-relaxed text-[#1F4D2B] line-clamp-2 sm:block">
                   {isAr ? item.descAr : item.descEn}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => addToCart(item)}
-                  className={`${actionClass} mt-auto`}
-                >
-                  <i className="fas fa-cart-plus"></i>
-                  <span>
-                    {addedId === item.id
-                      ? isAr
-                        ? "تمت الإضافة ✓"
-                        : "Added ✓"
-                      : isAr
-                        ? "أضف للسلة"
-                        : "Add to cart"}
+                <div className="mt-auto flex items-center justify-between gap-2.5 border-t border-[#E8A317]/30 pt-2.5">
+                  <span className="whitespace-nowrap font-display text-[17px] font-extrabold leading-none text-[#5A1622] sm:text-lg">
+                    {Math.round(item.price / 100)} {isAr ? "ج.م" : "EGP"}
                   </span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => addToCart(item)}
+                    className="inline-flex shrink-0 items-center justify-center gap-1 rounded-lg bg-[#E8A317] px-2.5 py-1.5 text-[11px] font-bold text-[#1F4D2B] transition-colors hover:bg-[#6B1B2A] hover:text-[#FBF1D9] sm:px-3 sm:text-xs"
+                  >
+                    <i className="fas fa-cart-plus"></i>
+                    <span>
+                      {addedId === item.id
+                        ? isAr
+                          ? "تمت الإضافة ✓"
+                          : "Added ✓"
+                        : isAr
+                          ? "أضف"
+                          : "Add"}
+                    </span>
+                  </button>
+                </div>
               </div>
             </article>
           ))}
         </div>
       )}
 
-      <div className="page-shell mt-12 text-center">
+      <div className="page-shell mt-8 text-center sm:mt-12">
         <Link to="/cart" className="btn-emerald">
           <i className="fas fa-shopping-bag"></i>
           <span>{isAr ? "الانتقال إلى سلة التسوق" : "Go to Shopping Cart"}</span>

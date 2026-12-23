@@ -319,6 +319,38 @@ export async function submitStoreOrder(payload: {
   }
 }
 
+export interface TrackedOrder {
+  orderNumber: string;
+  status: string;
+  statusHistory: { status: string; timestamp: string }[];
+  items: { name: string; quantity: number; priceEgp: number }[];
+  subtotalEgp: number;
+  shippingFeeEgp: number;
+  totalEgp: number;
+  governorate: string;
+  createdAt: string;
+}
+
+export async function trackStoreOrder(payload: {
+  orderNumber: string;
+  whatsapp: string;
+}): Promise<{ ok: boolean; order?: TrackedOrder; error?: string }> {
+  try {
+    const res = await fetch(`${STORE_API_BASE}/orders/track`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.orderNumber) {
+      return { ok: false, error: data?.error || `HTTP ${res.status}` };
+    }
+    return { ok: true, order: data as TrackedOrder };
+  } catch {
+    return { ok: false, error: "Network error" };
+  }
+}
+
 export function sendAnalyticsBatch(
   events: Record<string, unknown>[],
   useBeacon = false

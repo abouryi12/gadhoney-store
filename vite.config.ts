@@ -40,6 +40,12 @@ export default defineConfig({
     server: {
         host: "127.0.0.1",
         port: 5173,
+        // Dev only: lets a phone on the LAN (dev:lan) reach the local API
+        // and product uploads through the storefront origin.
+        proxy: {
+            "/api": "http://127.0.0.1:4000",
+            "/uploads": "http://127.0.0.1:4000",
+        },
     },
     preview: {
         host: "127.0.0.1",

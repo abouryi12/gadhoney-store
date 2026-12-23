@@ -12,6 +12,7 @@ import { LanguageContext } from "./components/LanguageContext";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Success from "./components/Success";
+import TrackOrder from "./pages/TrackOrder";
 import { CartProvider } from "./components/CartContext";
 import Modal from "./components/Modal";
 import FloatingContactButton from "./components/FloatingContactButton";
@@ -107,6 +108,10 @@ function App() {
               <Route
                 path="/success"
                 element={SHOP ? <Success /> : <Navigate to="/" replace />}
+              />
+              <Route
+                path="/track-order"
+                element={SHOP ? <TrackOrder /> : <Navigate to="/" replace />}
               />
               <Route
                 path="/tuotteemme"

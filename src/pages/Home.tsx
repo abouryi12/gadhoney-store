@@ -89,9 +89,9 @@ const HERO_SLIDES: HeroSlide[] = [
     titleEn: "Authentic Honey & Natural Bee Products",
     subtitleAr: "اختر ما يناسبك مع تغليف محكم وتوصيل سريع لجميع محافظات مصر",
     subtitleEn: "Carefully packed jars with fast delivery across Egypt",
-    ctaAr: "عرض السلة",
-    ctaEn: "View Cart",
-    href: "/cart",
+    ctaAr: "تصفح المنتجات",
+    ctaEn: "Browse Products",
+    href: "/products",
   },
 ];
 
@@ -496,7 +496,7 @@ export default function Home() {
           dir="ltr"
           onTouchStart={handleHeroTouchStart}
           onTouchEnd={handleHeroTouchEnd}
-          className="group relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#E8A317]/60 shadow-xl bg-[#1F4D2B] h-[205px] sm:h-[380px] lg:h-[430px]"
+          className="group relative w-full rounded-[20px] sm:rounded-3xl overflow-hidden sm:border-2 sm:border-[#E8A317]/60 shadow-[0_10px_30px_rgba(31,77,43,0.25)] sm:shadow-xl bg-[#1F4D2B] h-[245px] min-[400px]:h-[258px] sm:h-[380px] lg:h-[430px]"
         >
           {/* Horizontal Sliding Track */}
           <div
@@ -515,48 +515,51 @@ export default function Home() {
                   <img
                     src={slide.image}
                     alt={isAr ? slide.titleAr : slide.titleEn}
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover max-sm:object-[28%_center]"
                   />
                   {/* Editorial gradient overlay keeping jars on the left crisp */}
                   <div
-                    className={`absolute inset-0 ${slide.layout === "center"
+                    className={`absolute inset-0 max-sm:hidden ${slide.layout === "center"
                       ? "bg-gradient-to-r from-black/25 via-black/45 to-black/20"
                       : "bg-gradient-to-r from-black/15 via-black/45 to-[#1F4D2B]/85"
                       }`}
                   />
 
+                  {/* Mobile: side scrim behind the text only, jars stay bright */}
+                  <div className="absolute inset-0 bg-gradient-to-l from-[#0E2415]/85 via-[#0E2415]/35 to-transparent sm:hidden" />
+
                   {/* Slide Content positioned in open area */}
                   <div
-                    className={`relative z-10 h-full flex items-center px-6 sm:px-14 lg:px-16 ${slide.layout === "center"
+                    className={`relative z-10 flex h-full items-center px-5 min-[400px]:px-6 sm:px-14 lg:px-16 ${slide.layout === "center"
                       ? "justify-center text-center"
                       : "justify-end"
                       }`}
                   >
                     <div
                       dir={isAr ? "rtl" : "ltr"}
-                      className={`max-w-lg ${slide.layout === "center"
+                      className={`w-[62%] sm:w-auto sm:max-w-lg ${slide.layout === "center"
                         ? "bg-black/30 backdrop-blur-[2px] rounded-2xl px-6 py-5 sm:px-8 sm:py-6 border border-[#E8A317]/30"
                         : isAr
                           ? "text-right"
                           : "text-left"
                         }`}
                     >
-                      <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-[#FBF1D9] leading-tight drop-shadow-sm">
+                      <h1 className="font-display text-[22px] min-[400px]:text-[24px] sm:text-4xl lg:text-5xl font-bold text-[#FBF1D9] leading-[1.45] sm:leading-tight drop-shadow-sm">
                         {isAr ? slide.titleAr : slide.titleEn}
                       </h1>
 
-                      <p className="mt-2 sm:mt-3 text-xs sm:text-base font-semibold text-[#FBF1D9] leading-relaxed drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+                      <p className="mt-1.5 sm:mt-3 text-[12px] min-[400px]:text-[13px] sm:text-base font-semibold text-[#FBF1D9] leading-[1.75] sm:leading-relaxed drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
                         {isAr ? slide.subtitleAr : slide.subtitleEn}
                       </p>
 
                       <div
-                        className={`mt-4 sm:mt-6 flex flex-wrap gap-3 ${slide.layout === "center" ? "justify-center" : ""
+                        className={`mt-3 sm:mt-6 flex flex-wrap gap-3 ${slide.layout === "center" ? "justify-center" : ""
                           }`}
                       >
                         {slide.href.startsWith("#") ? (
                           <a
                             href={slide.href}
-                            className="btn-primary px-6 py-2.5 sm:px-8 sm:py-3 text-xs sm:text-sm shadow-lg"
+                            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#FBF1D9] px-4 text-[13px] font-extrabold text-[#1F4D2B] shadow-md transition active:scale-[0.98] sm:h-auto sm:rounded-xl sm:border sm:border-[#E8A317] sm:bg-[#E8A317] sm:px-8 sm:py-3 sm:text-sm sm:shadow-lg sm:hover:bg-[#6B1B2A] sm:hover:text-[#FBF1D9]"
                           >
                             <span>{isAr ? slide.ctaAr : slide.ctaEn}</span>
                             <i
@@ -567,7 +570,7 @@ export default function Home() {
                         ) : (
                           <Link
                             to={slide.href}
-                            className="btn-primary px-6 py-2.5 sm:px-8 sm:py-3 text-xs sm:text-sm shadow-lg"
+                            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#FBF1D9] px-4 text-[13px] font-extrabold text-[#1F4D2B] shadow-md transition active:scale-[0.98] sm:h-auto sm:rounded-xl sm:border sm:border-[#E8A317] sm:bg-[#E8A317] sm:px-8 sm:py-3 sm:text-sm sm:shadow-lg sm:hover:bg-[#6B1B2A] sm:hover:text-[#FBF1D9]"
                           >
                             <span>{isAr ? slide.ctaAr : slide.ctaEn}</span>
                             <i
@@ -589,7 +592,7 @@ export default function Home() {
             type="button"
             onClick={prevSlide}
             aria-label={isAr ? "الشريحة السابقة" : "Previous slide"}
-            className="flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FBF1D9]/90 hover:bg-[#E8A317] text-[#1F4D2B] items-center justify-center shadow-md opacity-80 hover:opacity-100 focus-visible:opacity-100 transition-all duration-300"
+            className="hidden absolute sm:left-3 sm:top-1/2 sm:-translate-y-1/2 z-20 sm:w-10 sm:h-10 rounded-full bg-[#FBF1D9]/90 hover:bg-[#E8A317] text-[#1F4D2B] items-center justify-center shadow-md opacity-90 hover:opacity-100 focus-visible:opacity-100 transition-all duration-300"
           >
             <i className="fas fa-chevron-left text-sm"></i>
           </button>
@@ -597,17 +600,36 @@ export default function Home() {
             type="button"
             onClick={nextSlide}
             aria-label={isAr ? "الشريحة التالية" : "Next slide"}
-            className="flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FBF1D9]/90 hover:bg-[#E8A317] text-[#1F4D2B] items-center justify-center shadow-md opacity-80 hover:opacity-100 focus-visible:opacity-100 transition-all duration-300"
+            className="hidden absolute sm:right-3 sm:top-1/2 sm:-translate-y-1/2 z-20 sm:w-10 sm:h-10 rounded-full bg-[#FBF1D9]/90 hover:bg-[#E8A317] text-[#1F4D2B] items-center justify-center shadow-md opacity-90 hover:opacity-100 focus-visible:opacity-100 transition-all duration-300"
           >
             <i className="fas fa-chevron-right text-sm"></i>
           </button>
+
+          {/* Dots bottom-centre on phone, progress segments on larger screens */}
+          <div className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 sm:bottom-4 sm:w-44 sm:gap-1.5">
+            {HERO_SLIDES.map((slide, index) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => setActiveSlide(index)}
+                aria-label={isAr ? `البانر ${index + 1}` : `Banner ${index + 1}`}
+                className="flex h-6 items-center justify-center px-1 sm:flex-1 sm:px-0"
+              >
+                <span
+                  className={`rounded-full transition-all duration-300 ${
+                    index === activeSlide ? "bg-[#E8A317]" : "bg-white/50"
+                  } h-[7px] w-[7px] sm:h-[3px] sm:w-full`}
+                />
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* 2. Featured Products & Offers Section */}
-      <section id="featured-products" className="page-shell pt-6 pb-5 sm:py-14">
-        <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10 px-2 sm:px-0">
-          <h2 className="section-heading [text-wrap:balance]">
+      <section id="featured-products" className="page-shell pt-4 pb-5 sm:py-14">
+        <div className="mx-auto mb-4 max-w-2xl px-2 text-center sm:mb-10 sm:px-0">
+          <h2 className="section-heading [text-wrap:balance] max-sm:text-[25px] max-sm:leading-snug">
             {isAr ? "العروض والمنتجات المميزة" : "Featured Products & Offers"}
           </h2>
           <p className="mt-2 text-[#1F4D2B] font-semibold text-[13px] sm:text-lg leading-relaxed [text-wrap:balance]">
@@ -910,7 +932,7 @@ export default function Home() {
                 className="relative overflow-hidden py-1"
               >
                 <div
-                  className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="flex items-start transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{ transform: `translateX(-${productPage * 100}%)` }}
                 >
                   {mobilePages.map((pageItems, pIdx) => {
@@ -919,7 +941,7 @@ export default function Home() {
                       <div
                         key={`mobile-page-${pIdx}`}
                         dir={isAr ? "rtl" : "ltr"}
-                        className="w-full shrink-0 grid grid-cols-2 gap-3 px-0.5"
+                        className="w-full shrink-0 grid grid-cols-2 content-start items-start gap-3 px-0.5"
                         aria-hidden={!isActivePage}
                       >
                         {pageItems.map((product, cardIdx) => (
@@ -938,7 +960,7 @@ export default function Home() {
                               }`}
                           >
                             <div
-                              className="relative aspect-square w-full shrink-0 overflow-hidden bg-[#FBF8EF] cursor-pointer"
+                              className="relative aspect-[4/3.4] w-full shrink-0 cursor-pointer overflow-hidden bg-[#FBF8EF]"
                               onClick={() => openQuickView(product, "home_featured")}
                             >
                               {product.image ? (
@@ -953,15 +975,6 @@ export default function Home() {
                                   <i className="fas fa-image text-2xl"></i>
                                 </div>
                               )}
-                              {(isAr ? product.badgeAr : product.badgeEn) && (
-                                <span
-                                  className={`absolute top-2 start-2 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm ${badgeStyle(
-                                    product.badgeTone
-                                  )}`}
-                                >
-                                  {isAr ? product.badgeAr : product.badgeEn}
-                                </span>
-                              )}
                             </div>
 
                             <div className="p-2.5 flex flex-col flex-grow">
@@ -975,9 +988,9 @@ export default function Home() {
                                 {isAr ? product.subtitleAr : product.subtitleEn}
                               </p>
 
-                              <div className="mt-auto pt-2 border-t border-[#E8A317]/30 flex items-center justify-between gap-1.5">
+                              <div className="mt-auto flex items-center justify-between gap-2.5 border-t border-[#E8A317]/30 pt-2.5">
                                 {product.priceAr ? (
-                                  <span className="font-display text-sm font-bold text-[#6B1B2A] whitespace-nowrap">
+                                  <span className="whitespace-nowrap font-display text-[17px] font-extrabold leading-none text-[#5A1622]">
                                     {isAr ? product.priceAr : product.priceEn}
                                   </span>
                                 ) : (

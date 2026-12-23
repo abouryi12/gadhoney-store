@@ -1,5 +1,5 @@
-import { useState, useContext, useEffect } from "react";
-import { Link, useMatch, useNavigate, useResolvedPath } from "react-router-dom";
+import { useState, useContext } from "react";
+import { Link, useLocation, useMatch, useNavigate, useResolvedPath } from "react-router-dom";
 import LanguageSelector from "../components/LanguageSelector";
 import { LanguageContext } from "../components/LanguageContext";
 import { CartContext } from "../components/CartContext";
@@ -25,19 +25,23 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
+  const isAr = language === "ar";
+
+  const mobileNavItems = [
+    { to: "/", icon: "fa-home", ar: "الرئيسية", en: "Home" },
+    { to: "/#featured-products", icon: "fa-tag", ar: "العروض", en: "Offers" },
+    { to: "/products", icon: "fa-shopping-basket", ar: "منتجاتنا", en: "Products" },
+    { to: "/our-story", icon: "fa-seedling", ar: "قصتنا", en: "Our story" },
+    { to: "/gallery", icon: "fa-images", ar: "المعرض", en: "Gallery" },
+    { to: "/track-order", icon: "fa-truck-fast", ar: "تتبع طلبك", en: "Track order" },
+  ];
 
   const toggleSideNav = () => {
     setIsOpen(!isOpen);
   };
 
   const closeNav = () => setIsOpen(false);
-
-  useEffect(() => {
-    document.body.style.overflow = isOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,13 +63,11 @@ export default function Navbar() {
   const desktopLinkClass =
     "text-[16px] xl:text-[17px] font-bold text-[#13301A] leading-none bg-transparent transition-colors duration-200 hover:text-[#6B1B2A] whitespace-nowrap";
 
-  const mobileLinkClass =
-    "block px-6 py-4 text-lg font-bold text-[#1F4D2B] border-b border-[#E8A317]/35";
 
   const logo = (
     <Link to="/" onClick={closeNav} className="flex items-center group shrink-0">
       <img
-        className="h-12 sm:h-16 w-auto object-contain transition-transform duration-200 group-hover:scale-105 drop-shadow-sm"
+        className="h-14 w-auto object-contain drop-shadow-[0_1px_2px_rgba(20,48,30,0.25)] transition-transform duration-200 group-hover:scale-105 sm:h-16"
         src="gad-honey-logo.png"
         alt="Gad Honey - عسل جاد"
       />
@@ -89,7 +91,7 @@ export default function Navbar() {
                   to="/cart"
                   onClick={closeNav}
                   aria-label={language === "ar" ? "سلة التسوق" : "Cart"}
-                  className="relative inline-flex items-center justify-center w-10 h-10 text-[#FBF1D9] bg-[#6B1B2A] border border-[#E8A317]/60 rounded-xl shrink-0"
+                  className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E8A317]/60 bg-[#6B1B2A] text-[#FBF1D9]"
                 >
                   <i className="fas fa-shopping-bag text-sm text-[#E8A317]"></i>
                   {cartItemsCount > 0 && (
@@ -99,7 +101,6 @@ export default function Navbar() {
                   )}
                 </Link>
               )}
-              <LanguageSelector setLanguage={setLanguage} hoverClass="" />
             </div>
 
             <div className="justify-self-center">{logo}</div>
@@ -107,9 +108,11 @@ export default function Navbar() {
             {/* Mobile Right: Sidebar Toggle Button */}
             <div className="justify-self-end flex items-center">
               <button
-                className="inline-flex items-center justify-center w-10 h-10 text-[#1F4D2B] bg-[#FFFDF7] border border-[#E8A317]/50 hover:bg-[#6B1B2A] hover:text-[#FBF1D9] rounded-xl transition-colors"
+                className={`relative z-[60] inline-flex h-11 w-11 flex-col items-center justify-center gap-[5px] rounded-full transition-colors duration-300 ${
+                  isOpen ? "bg-[#1F4D2B]" : "border border-[#E8A317]/50 bg-[#FFFDF7]"
+                }`}
                 onClick={toggleSideNav}
-                id="toggleButton"
+                id="toggleButton" 
                 aria-label={
                   language === "ar"
                     ? isOpen
@@ -121,7 +124,18 @@ export default function Navbar() {
                 }
                 aria-expanded={isOpen}
               >
-                <i className={`fa ${isOpen ? "fa-times" : "fa-bars"} text-lg`}></i>
+                <span
+                  aria-hidden="true"
+                  className={`block h-[2px] w-5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    isOpen ? "translate-y-[3.5px] rotate-45 bg-[#FBF1D9]" : "bg-[#1F4D2B]"
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`block h-[2px] w-5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    isOpen ? "-translate-y-[3.5px] -rotate-45 bg-[#FBF1D9]" : "bg-[#1F4D2B]"
+                  }`}
+                />
               </button>
             </div>
           </div>
@@ -161,6 +175,11 @@ export default function Navbar() {
               <li>
                 <Link className={desktopLinkClass} to="/gallery" onClick={closeNav}>
                   {language === "ar" ? "المعرض" : "Gallery"}
+                </Link>
+              </li>
+              <li>
+                <Link className={desktopLinkClass} to="/track-order" onClick={closeNav}>
+                  {language === "ar" ? "تتبع طلبك" : "Track order"}
                 </Link>
               </li>
             </ul>
@@ -210,92 +229,94 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile drawer (slides from right where toggle button sits) */}
+      {/* Mobile menu: floating dropdown card under the toggle (phone only) */}
       <div
         aria-hidden={!isOpen}
-        className={`lg:hidden fixed inset-x-0 bottom-0 top-[69px] sm:top-[85px] z-50 bg-[#FBF1D9] transition-all duration-300 ease-out overflow-y-auto ${
+        onClick={closeNav}
+        className={`fixed inset-0 z-40 lg:hidden ${isOpen ? "" : "pointer-events-none"}`}
+      />
+      <div
+        dir={isAr ? "rtl" : "ltr"}
+        className={`fixed inset-x-3 top-[74px] z-50 origin-top-right rounded-[22px] border border-[#E8A317]/35 bg-[#FFFDF7] p-2.5 shadow-[0_24px_50px_-12px_rgba(20,48,30,0.45)] transition-all duration-[380ms] ease-[cubic-bezier(0.22,1.36,0.36,1)] motion-reduce:transition-none lg:hidden ${
           isOpen
-            ? "translate-x-0 opacity-100 visible pointer-events-auto"
-            : "translate-x-full opacity-0 invisible pointer-events-none"
+            ? "visible translate-y-0 scale-100 opacity-100"
+            : "invisible -translate-y-2 scale-[0.92] opacity-0"
         }`}
       >
-        <div className="p-4 border-b border-[#E8A317]/25">
-          <form onSubmit={handleSearch} className="relative">
+        <div>
+          <form onSubmit={handleSearch} className="relative mb-1.5">
             <input
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={language === "ar" ? "ابحث عن منتج..." : "Search products..."}
-              className="w-full rounded-xl bg-[#FFFDF7] border border-[#E8A317]/50 py-2.5 ps-10 pe-4 text-sm text-[#1F4D2B] placeholder:text-[#6B1B2A]/60 focus:outline-none focus:border-[#6B1B2A]"
+              placeholder={isAr ? "ابحث عن منتج..." : "Search products..."}
+              className="h-11 w-full rounded-2xl border border-[#E8A317]/30 bg-[#FBF1D9]/60 ps-10 pe-3.5 text-sm font-semibold text-[#1F4D2B] placeholder:text-[#1F4D2B]/45 focus:border-[#E8A317] focus:outline-none"
             />
             <button
               type="submit"
-              aria-label={language === "ar" ? "بحث" : "Search"}
-              className="absolute inset-y-0 start-3.5 flex items-center text-[#6B1B2A]"
+              aria-label={isAr ? "بحث" : "Search"}
+              className="absolute inset-y-0 start-3.5 flex items-center text-[#C98A0A]"
             >
               <i className="fas fa-search text-sm"></i>
             </button>
           </form>
-        </div>
 
-        <ul className="pt-2 pb-8 overflow-auto h-full">
-          <li>
-            <Link className={mobileLinkClass} to="/" onClick={closeNav}>
-              {language === "ar" ? "الرئيسية" : "Home"}
-            </Link>
-          </li>
-          <li>
-            <a
-              className={mobileLinkClass}
-              href="/#featured-products"
-              onClick={closeNav}
-            >
-              {language === "ar" ? "العروض" : "Offers"}
-            </a>
-          </li>
-          <li>
-            <Link
-              className={mobileLinkClass}
-              to="/products"
-              onClick={closeNav}
-            >
-              {language === "ar" ? "منتجاتنا" : "Products"}
-            </Link>
-          </li>
-          <li>
-            <Link
-              className={mobileLinkClass}
-              to="/our-story"
-              onClick={closeNav}
-            >
-              {language === "ar" ? "قصتنا" : "Our story"}
-            </Link>
-          </li>
-          <li>
-            <Link
-              className={mobileLinkClass}
-              to="/gallery"
-              onClick={closeNav}
-            >
-              {language === "ar" ? "المعرض" : "Gallery"}
-            </Link>
-          </li>
-          {SHOP && (
-            <li className="px-6 pt-5">
-              <Link
-                to="/cart"
-                onClick={closeNav}
-                className="btn-primary w-full justify-center"
-              >
-                <i className="fas fa-shopping-bag"></i>
-                <span>
-                  {language === "ar" ? "سلة التسوق" : "Shopping Cart"}
-                  {cartItemsCount > 0 ? ` (${cartItemsCount})` : ""}
-                </span>
-              </Link>
-            </li>
-          )}
-        </ul>
+          <nav>
+            <ul>
+              {mobileNavItems.map((item, index) => {
+                const active =
+                  item.to === "/"
+                    ? location.pathname === "/"
+                    : !item.to.includes("#") && location.pathname.startsWith(item.to);
+                const row = (
+                  <span
+                    className={`flex h-[50px] items-center gap-3 rounded-2xl px-3 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                      active ? "bg-[#1F4D2B] text-[#FBF1D9]" : "text-[#1F4D2B] active:bg-[#FBF1D9]"
+                    } ${isOpen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
+                    style={{ transitionDelay: isOpen ? `${60 + index * 45}ms` : "0ms" }}
+                  >
+                    <span
+                      className={`flex w-7 shrink-0 items-center justify-center text-[17px] ${
+                        active ? "text-[#E8A317]" : "text-[#6B1B2A]"
+                      }`}
+                    >
+                      <i className={`fas ${item.icon}`}></i>
+                    </span>
+                    <span className="flex-1 text-[16px] font-extrabold">{isAr ? item.ar : item.en}</span>
+                  </span>
+                );
+                return (
+                  <li key={item.to}>
+                    {item.to.includes("#") ? (
+                      <a href={item.to} onClick={closeNav} className="block">
+                        {row}
+                      </a>
+                    ) : (
+                      <Link to={item.to} onClick={closeNav} className="block">
+                        {row}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <button
+            type="button"
+            onClick={() => {
+              setLanguage(isAr ? "en" : "ar");
+              closeNav();
+            }}
+            className="mt-1.5 flex h-[50px] w-full items-center gap-3 rounded-2xl border-t border-[#E8A317]/25 px-3 text-[#1F4D2B] active:bg-[#FBF1D9]"
+          >
+            <span className="flex w-7 shrink-0 items-center justify-center text-[17px] text-[#6B1B2A]">
+              <i className="fas fa-globe"></i>
+            </span>
+            <span className="flex-1 text-start text-[16px] font-extrabold">
+              {isAr ? "English" : "العربية"}
+            </span>
+          </button>
+        </div>
       </div>
     </header>
   );

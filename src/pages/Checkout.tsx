@@ -289,13 +289,24 @@ const Checkout = () => {
     }
 
     submittedRef.current = true;
-    // Keep only non-PII confirmation details, briefly, in this tab.
+    // Confirmation details for the success page, briefly, in this tab only.
     const confirmedOrder = {
       orderNumber: result.order.orderNumber,
       totalAmount: result.order.totalEgp * 100,
       paymentMethod: "cash_on_delivery",
       createdAt: result.order.createdAt,
       expiresAt: Date.now() + 15 * 60 * 1000,
+      shippingFeeEgp: shippingFeeEgp ?? 0,
+      customerName: customerDetails.fullName.trim(),
+      governorate: customerDetails.governorate,
+      address: customerDetails.address.trim(),
+      items: (state.cartItems || []).map(
+        (item: { name: string; quantity: number; price: number }) => ({
+          name: item.name,
+          quantity: item.quantity,
+          lineTotalEgp: Math.round((item.price * item.quantity) / 100),
+        })
+      ),
     };
 
     try {
@@ -305,6 +316,16 @@ const Checkout = () => {
       );
       localStorage.removeItem("lastOrder");
       localStorage.removeItem("userHasPurchased");
+      // Remember this order on the customer's own device so the tracking
+      // page opens ready without them copying the order number.
+      localStorage.setItem(
+        "gadHoneyTrackOrder",
+        JSON.stringify({
+          orderNumber: result.order.orderNumber,
+          whatsapp: customerDetails.whatsapp.replace(/[^0-9]/g, ""),
+          savedAt: Date.now(),
+        })
+      );
     } catch {
       // Confirmation storage is optional and must not block checkout.
     }
@@ -318,15 +339,15 @@ const Checkout = () => {
   };
 
   return (
-    <div className="checkout-page py-10 sm:py-20 page-shell">
-      <div className="checkout-card max-w-3xl mx-auto p-4 sm:p-10 bg-[#FFFDF7] border-2 border-[#E8A317]/50 rounded-2xl sm:rounded-3xl shadow-sm">
-        <h1 className="section-heading text-2xl sm:text-3xl mb-6 sm:mb-8">
+    <div className="checkout-page page-shell py-5 sm:py-20">
+      <div className="checkout-card mx-auto max-w-3xl rounded-2xl border border-[#E8A317]/50 bg-[#FFFDF7] p-4 shadow-sm sm:rounded-3xl sm:border-2 sm:p-10">
+        <h1 className="section-heading mb-4 text-center text-[22px] sm:mb-8 sm:text-start sm:text-3xl">
           {isAr ? "إتمام الطلب" : "Checkout"}
         </h1>
 
         {/* Order Summary */}
-        <div className="checkout-summary mb-8 p-5 bg-[#FBF1D9] rounded-2xl border border-[#E8A317]/40">
-          <h2 className="text-lg font-bold mb-3 text-[#1F4D2B]">
+        <div className="checkout-summary mb-5 rounded-2xl border border-[#E8A317]/40 bg-[#FBF1D9] p-4 sm:mb-8 sm:p-5">
+          <h2 className="mb-2.5 text-base font-bold text-[#1F4D2B] sm:mb-3 sm:text-lg">
             {isAr ? "ملخص الطلب" : "Order Summary"}
           </h2>
           {state.cartItems && state.cartItems.length > 0 && (
@@ -390,19 +411,19 @@ const Checkout = () => {
                   ? "الإجمالي عند الاستلام:"
                   : "Total due on delivery:"}
             </span>
-            <span className="font-display text-2xl font-bold text-[#6B1B2A]">
+            <span className="shrink-0 whitespace-nowrap font-display text-xl font-bold text-[#6B1B2A] sm:text-2xl">
               {Math.round(totalAmount / 100)} {isAr ? "ج.م" : "EGP"}
             </span>
           </div>
         </div>
 
         {/* Payment Method: Cash on Delivery Only */}
-        <div className="checkout-payment mb-8">
-          <h2 className="text-lg font-bold mb-3 text-[#1F4D2B]">
+        <div className="checkout-payment mb-5 sm:mb-8">
+          <h2 className="mb-2.5 text-base font-bold text-[#1F4D2B] sm:mb-3 sm:text-lg">
             {isAr ? "طريقة الدفع:" : "Payment Method:"}
           </h2>
           <div className="relative p-4 sm:p-5 rounded-2xl border-2 border-[#1F4D2B] bg-[#EEF5F0] flex items-center gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#1F4D2B] text-[#E8A317] flex items-center justify-center text-xl shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#1F4D2B] text-[#E8A317] flex items-center justify-center text-base sm:text-xl shrink-0">
               <i className="fas fa-hand-holding-usd"></i>
             </div>
             <div className="flex-grow">
@@ -422,7 +443,7 @@ const Checkout = () => {
         </div>
 
         {/* Customer Details Form */}
-        <form onSubmit={handleSubmit} className="checkout-form space-y-5">
+        <form onSubmit={handleSubmit} className="checkout-form space-y-4 sm:space-y-5">
           <div>
             <label className="block text-sm font-bold text-[#1F4D2B] mb-1.5">
               {isAr ? "الاسم بالكامل:" : "Full Name:"}{" "}
